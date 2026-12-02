@@ -144,8 +144,10 @@ body.inles #lessen, body.inles .thuisInfo{display:none}
 .kaartSub{color:var(--accent);font-weight:600}
 .lesKop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .status{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg-soft);color:var(--muted);border:1px solid var(--line)}
-.status.bezig{background:var(--accent-soft);color:var(--accent);border-color:#cddcfb}
-.status.af{background:var(--ok-soft);color:var(--ok);border-color:#bfe5cc}
+.status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:currentColor;vertical-align:1px}
+.status.nieuw{background:#fdecec;color:#b42318;border-color:#f6c9c5}
+.status.bezig{background:#fff3e0;color:#b45309;border-color:#f8d6a6}
+.status.af{background:#e8f6ed;color:#15803d;border-color:#bfe5cc}
 .mini{margin:4px 0 6px;padding:0;list-style:none;counter-reset:m;display:grid;gap:4px}
 .mini li{counter-increment:m;display:flex;justify-content:space-between;gap:10px;font-size:.88rem;padding:6px 10px;background:var(--bg-soft);border-radius:8px}
 .mini li span::before{content:counter(m) ". ";color:var(--muted);font-weight:600}
@@ -189,7 +191,6 @@ body.inles .installeer{display:none}
   <header class="top">
     <div>
       <a class="terug" href="#">← Alle lessen</a>
-      <div class="eyebrow" id="kopEyebrow">VOS5 · Vakoverstijgend · Computational thinking</div>
       <h1 id="kopTitel">Prijzenlab</h1>
       <p class="sub" id="kopSub"></p>
     </div>
@@ -215,25 +216,6 @@ body.inles .installeer{display:none}
     <aside class="prompt" id="paneel" aria-label="Live paneel"></aside>
   </div>
   <textarea id="copyFallback" hidden readonly aria-label="Tekst om te kopiëren"></textarea>
-
-  <details class="docent">
-    <summary>Voor docenten: opbouw en CT per fase</summary>
-    <p>Deze app werkt met vaste regels (als-dan), niet met AI. Er gaat niets naar een server: alles blijft in de browser van de leerling. Leerlingen kopiëren aan het eind van elke les een verslag met al hun antwoorden, met per stap of die zelfstandig of met hulp is gezet.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Les</th><th>Fase</th><th>Wat de leerling doet</th><th>CT-strategie</th></tr>
-      <tr><td>1</td><td>1</td><td>Onderzoeksvraag scherp formuleren</td><td>Probleemformulering</td></tr>
-      <tr><td>1</td><td>2</td><td>Vraag opknippen in deelvragen</td><td>Decompositie</td></tr>
-      <tr><td>1</td><td>3</td><td>Oorzaak, gevolg en signaalwoord uit het artikel; koppelen aan vraag of aanbod; als-dan-regel</td><td>Patroonherkenning, logisch redeneren</td></tr>
-      <tr><td>1</td><td>4</td><td>Kiezen welke informatie in de prompt hoort</td><td>Abstraheren</td></tr>
-      <tr><td>1</td><td>5</td><td>Prompt bouwen: rol, taak, context, vorm, controle</td><td>Algoritmisch denken</td></tr>
-      <tr><td>1</td><td>6</td><td>Prompt testen, fouten vinden, bouwsteen verbeteren</td><td>Evalueren, debuggen</td></tr>
-      <tr><td>1</td><td>7</td><td>Hergebruik voor een andere crisis, reflectie</td><td>Generaliseren</td></tr>
-      <tr><td>2</td><td>1–4</td><td>Voorspellen wat a en b doen, controleren met de grafiek, toepassen op kosten en vraag</td><td>Patroonherkenning, abstraheren, logisch redeneren</td></tr>
-      <tr><td>2</td><td>5</td><td>Stappenplan voor een snijpunt in volgorde zetten en uitvoeren</td><td>Algoritmisch denken</td></tr>
-      <tr><td>2</td><td>6</td><td>Fout opsporen, algoritme testen op evenwijdige lijnen, stap 0 toevoegen, snijpuntmachine testen</td><td>Debuggen, testen</td></tr>
-      <tr><td>2</td><td>7</td><td>Zelfde algoritme voor marktevenwicht</td><td>Generaliseren</td></tr>
-    </table></div>
-  </details>
 </div>
 
 <script>
@@ -1237,15 +1219,14 @@ const LESSEN = {
 function toonThuis(){
   RUN = {}; L = null;
   document.body.classList.add("thuis"); document.body.classList.remove("inles");
-  $("kopEyebrow").textContent = "VOS5 · Vakoverstijgend · Computational thinking";
-  $("kopTitel").textContent = "Prijzenlab";
+    $("kopTitel").textContent = "Prijzenlab";
   $("kopSub").textContent = "Twee lessen over vraag, aanbod en prijzen. Je denkt als een computer: probleem opdelen, patronen zoeken, een stappenplan bouwen en fouten opsporen.";
   $("lessen").innerHTML = Object.values(LESSEN).map(les => {
     const d = laad(les.key);
     const status = !d ? "Nog niet gestart" : d.S.klaar ? "Afgerond" : `Bezig · fase ${d.S.fase + 1} van ${les.fasen.length}`;
     const knop = !d ? "Start les" : d.S.klaar ? "Bekijk je verslag" : "Ga verder";
     return `<article class="lesKaart">
-      <div class="lesKop"><span class="eyebrow">${esc(les.vakken)}</span><span class="status ${d ? (d.S.klaar ? "af" : "bezig") : ""}">${status}</span></div>
+      <div class="lesKop"><span class="eyebrow">${esc(les.vakken)}</span><span class="status ${d ? (d.S.klaar ? "af" : "bezig") : "nieuw"}">${status}</span></div>
       <h2>${esc(les.titel)}</h2><p class="kaartSub">${esc(les.kop)}</p>
       <p>${esc(les.omschrijving)}</p>
       <ol class="mini">${les.fasen.map(f => `<li><span>${esc(f.naam)}</span><em>${esc(f.ct)}</em></li>`).join("")}</ol>
@@ -1257,8 +1238,7 @@ function openLes(key){
   const les = LESSEN[key]; if (!les) return toonThuis();
   RUN = {}; L = les;
   document.body.classList.remove("thuis"); document.body.classList.add("inles");
-  $("kopEyebrow").textContent = `${les.titel} · ${les.vakken}`;
-  $("kopTitel").textContent = les.kop;
+    $("kopTitel").textContent = les.kop;
   $("kopSub").textContent = les.omschrijving;
   $("copyFallback").hidden = true;
   msgs.innerHTML = ""; invoer.innerHTML = "";
