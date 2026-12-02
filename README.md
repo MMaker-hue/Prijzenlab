@@ -12,12 +12,12 @@ De app is één bestand (`index.html`) en werkt zonder server, zonder AI en zond
 1. Ga naar github.com en klik op **New repository**. Geef hem een naam, bijvoorbeeld `prijzenlab`, en kies **Public**.
 2. Klik op **uploading an existing file** en sleep **alle bestanden** uit de map `prijzenlab` erin (dus ook de iconen, `manifest.webmanifest` en `sw.js`; zonder die bestanden is de app niet te installeren). Klik op **Commit changes**.
 3. Ga naar **Settings → Pages**. Kies bij *Source* **Deploy from a branch**, branch **main**, map **/ (root)**, en klik op **Save**.
-4. Na ongeveer een minuut staat de app op: `https://mmaker-hue.github.io/prijzenlab/`
+4. Na ongeveer een minuut staat de app op: `https://mmaker-hue.github.io/Prijzenlab/`
 
 Directe links per les:
 
-- Les 1: `https://mmaker-hue.github.io/prijzenlab/#les1`
-- Les 2: `https://mmaker-hue.github.io/prijzenlab/#les2`
+- Les 1: `https://mmaker-hue.github.io/Prijzenlab/#les1`
+- Les 2: `https://mmaker-hue.github.io/Prijzenlab/#les2`
 
 ## Installeren als app op een telefoon
 
