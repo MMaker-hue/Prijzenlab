@@ -7,6 +7,13 @@ Twee vakoverstijgende lessen over vraag, aanbod en prijzen, met computational th
 
 De app is één bestand (`index.html`) en werkt zonder server, zonder AI en zonder accounts. Alles blijft in de browser van de leerling. Aan het eind van elke les kopieert de leerling een verslag om in te leveren.
 
+## Marktlab (3 havo/vwo)
+
+In de map `marktlab` staat een tweede app: **Marktlab**, over vraag, aanbod en marktevenwicht voor 3 havo/vwo. Vijf onderdelen: theorie (maximale vraag, maximale betalingsbereidheid, minimale leveringsbereidheid, markten en goederen, stand van de lijn) en de vier stappenplannen (tabel, tekenen, evenwicht, verschuivingen), met het frietvoorbeeld.
+
+- Link: `https://mmaker-hue.github.io/Prijzenlab/marktlab/`
+- Ook installeerbaar als app op iPhone en Android.
+
 ## Online zetten met GitHub Pages
 
 1. Ga naar github.com en klik op **New repository**. Geef hem een naam, bijvoorbeeld `prijzenlab`, en kies **Public**.

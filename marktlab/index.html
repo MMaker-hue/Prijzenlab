@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Marktlab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Marktlab: vraag, aanbod en marktevenwicht stap voor stap, voor 3 havo/vwo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marktlab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: witte werkruimte met glanzende kopbalk. Startscherm = vijf onderdeelkaarten; in een onderdeel: links de stappen, midden het gesprek, rechts een live grafiek met het stappenplan. Bewust één lichte stijl (wit). */
+:root{
+  --bg:#ffffff; --bg-soft:#f5f8fc; --card:#ffffff; --ink:#0f1b2d; --muted:#5b6b80; --line:#e3e9f1;
+  --accent:#1d4ed8; --accent-2:#0ea5e9; --accent-soft:#eaf1fe; --ok:#15803d; --ok-soft:#e9f7ee;
+  --warn:#b45309; --warn-soft:#fff6e8; --me:#eef4ff;
+  --shadow-sm:0 1px 2px rgba(15,27,45,.06),0 1px 1px rgba(15,27,45,.04);
+  --shadow-md:0 8px 24px -8px rgba(15,27,45,.14),0 2px 6px rgba(15,27,45,.05);
+  --gloss:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 55%);
+  --f-display:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.55}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* Kopbalk */
+header.top{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;padding:22px 24px;border-radius:18px;
+  background:linear-gradient(135deg,#0b2a6f 0%,#1d4ed8 55%,#0ea5e9 100%);color:#fff;box-shadow:var(--shadow-md)}
+header.top::before{content:"";position:absolute;inset:0 0 45% 0;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none}
+header.top > *{position:relative}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;margin:2px 0 0;line-height:1.1;text-wrap:balance}
+.sub{color:rgba(255,255,255,.86);margin:6px 0 0;max-width:62ch}
+.eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+header.top .eyebrow{color:rgba(255,255,255,.8)}
+.kopRechts{display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:0}
+.voortgang{width:220px;max-width:100%}
+.voortgang .lbl{font-size:.8rem;font-weight:600;color:rgba(255,255,255,.9);display:flex;justify-content:space-between}
+.balk{height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:5px}
+.balk i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#fff,#bfe6ff);transition:width .4s ease}
+/* Knoppen */
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f3f6fa);color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .08s,box-shadow .15s}
+.btn:hover{box-shadow:var(--shadow-md)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{border-color:transparent;color:#fff;background:linear-gradient(180deg,#3b6cf0 0%,#1d4ed8 60%,#1a44c2 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -6px rgba(29,78,216,.6)}
+.btn.small{padding:6px 12px;font-size:.86rem}
+header.top .btn{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+header.top .btn.primary{background:#fff;color:var(--accent)}
+header.top .hint{color:rgba(255,255,255,.9)}
+.btn:focus-visible,textarea:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid rgba(29,78,216,.35);outline-offset:2px}
+.grid{display:grid;grid-template-columns:240px minmax(0,1fr) 340px;gap:20px;align-items:start}
+/* Fasen */
+.bonnen{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:8px}
+.bon{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow-sm);min-width:0}
+.bon .nr{grid-row:span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--muted);background:var(--bg-soft);border:1px solid var(--line)}
+.bon .naam{font-weight:600;font-size:.92rem;line-height:1.3}
+.bon .ct{font-size:.74rem;color:var(--muted)}
+.bon.actief{border-color:rgba(29,78,216,.45);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow-md)}
+.bon.actief .nr{color:#fff;border-color:transparent;background:linear-gradient(180deg,#3b6cf0,#1d4ed8)}
+.bon.actief .ct{color:var(--accent)}
+.bon.klaar .nr{color:#fff;border-color:transparent;background:linear-gradient(180deg,#22a35a,#15803d);font-size:0}
+.bon.klaar .nr::after{content:"✓";font-size:.95rem}
+/* Gesprek */
+.chat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-md)}
+.msg{max-width:86%;padding:11px 15px;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.msg p{margin:.25em 0}
+.msg.bot{position:relative;background:var(--bg-soft);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px;margin-left:40px}
+.msg.bot::before{content:"P";position:absolute;left:-40px;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.8rem;
+  background:linear-gradient(180deg,#3b6cf0,#1d4ed8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.msg.me{background:linear-gradient(180deg,#f4f8ff,#e8f0ff);border:1px solid #d6e3fb;align-self:flex-end;border-top-right-radius:4px;white-space:pre-wrap}
+.msg.tip{background:var(--warn-soft);border-color:#f6dcb3}
+.msg.goed{background:var(--ok-soft);border-color:#bfe5cc}
+.msg.fase{align-self:stretch;max-width:100%;margin:6px 0 0;background:none;border:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.msg.fase .eyebrow{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.msg.fase .eyebrow{white-space:normal}}
+.msg.fase::after{content:"";flex:1;height:1px;background:var(--line)}
+.msg.fase b{font-family:var(--f-display);font-size:1.1rem;font-weight:700}
+.msg.fase .eyebrow{display:inline-block;background:var(--accent-soft);padding:3px 9px;border-radius:99px}
+.msg ul{margin:.3em 0;padding-left:1.2em}
+.msg li{margin:.15em 0}
+.ok{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}
+.quote{font-family:var(--f-mono);font-size:.85rem;background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);padding:10px 12px;white-space:pre-wrap;border-radius:8px}
+.invoer{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.invoer label{font-weight:600;font-size:.9rem}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #d3dce8;border-radius:10px;padding:10px 12px;box-shadow:inset 0 1px 2px rgba(15,27,45,.05)}
+textarea:focus,input[type=text]:focus{border-color:var(--accent)}
+textarea{min-height:96px;resize:vertical}
+.rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opt{font:inherit;text-align:left;background:linear-gradient(180deg,#fff,#f5f8fc);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.opt:hover{border-color:rgba(29,78,216,.5);color:var(--accent);box-shadow:var(--shadow-md)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.check:hover{background:var(--bg-soft)}
+.check input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.volgorde{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;border:1px dashed #c8d3e2;border-radius:10px;background:var(--bg-soft)}
+.chip{font-size:.85rem;font-weight:600;background:#fff;color:var(--accent);border:1px solid #cddcfb;border-radius:99px;padding:4px 10px}
+.hint{color:var(--muted);font-size:.85rem}
+.typing{color:var(--muted);font-style:italic;font-size:.9rem}
+/* Prompt-paneel */
+.prompt{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;box-shadow:var(--shadow-md);overflow:hidden}
+.prompt::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#1d4ed8,#0ea5e9)}
+.prompt h2{font-family:var(--f-display);font-size:1.15rem;margin:2px 0 0}
+.prompt .versie{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.steen{border-top:1px solid var(--line);padding:10px 0;min-width:0}
+.steen .k{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.steen .v{font-family:var(--f-mono);font-size:.82rem;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.steen .v.leeg{color:#9aa7b8;font-style:italic;font-family:var(--f-body)}
+.steen.nieuw .v{background:var(--ok-soft);border-radius:6px;padding:4px 6px}
+.prompt .rij{margin-top:12px}
+.docent{margin-top:28px;max-width:80ch;color:var(--muted);font-size:.95rem;background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.docent summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.docent table{border-collapse:collapse;width:100%;font-size:.9rem;background:#fff}
+.docent td,.docent th{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#copyFallback{min-height:80px;margin-top:8px}
+@media (max-width:1080px){
+  .grid{grid-template-columns:minmax(0,1fr) 300px}
+  .bonnen{grid-column:1 / -1;position:static;flex-direction:row;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+  .bon{flex:0 0 210px;scroll-snap-align:start}
+}
+@media (max-width:760px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .prompt{position:relative}
+  .msg{max-width:100%}
+  .msg.bot{margin-left:0;border-top-left-radius:14px}
+  .msg.bot::before{display:none}
+  .kopRechts{align-items:flex-start}
+  header.top{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Startscherm en navigatie */
+body.thuis .lesView, body.thuis .voortgang, body.thuis #resetZone, body.thuis .terug{display:none}
+body.inles #lessen, body.inles .thuisInfo{display:none}
+.terug{color:#fff;text-decoration:none;font-weight:600;font-size:.88rem;opacity:.9}
+.terug:hover{opacity:1;text-decoration:underline}
+#lessen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.lesKaart{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow-md);display:flex;flex-direction:column;gap:10px;overflow:hidden;min-width:0}
+.lesKaart::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#1d4ed8,#0ea5e9)}
+.lesKaart h2{font-family:var(--f-display);font-size:1.45rem;margin:0;letter-spacing:-.01em}
+.lesKaart p{margin:0}
+.kaartSub{color:var(--accent);font-weight:600}
+.lesKop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.status{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg-soft);color:var(--muted);border:1px solid var(--line)}
+.status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:currentColor;vertical-align:1px}
+.status.nieuw{background:#fdecec;color:#b42318;border-color:#f6c9c5}
+.status.bezig{background:#fff3e0;color:#b45309;border-color:#f8d6a6}
+.status.af{background:#e8f6ed;color:#15803d;border-color:#bfe5cc}
+.mini{margin:4px 0 6px;padding:0;list-style:none;counter-reset:m;display:grid;gap:4px}
+.mini li{counter-increment:m;display:flex;justify-content:space-between;gap:10px;font-size:.88rem;padding:6px 10px;background:var(--bg-soft);border-radius:8px}
+.mini li span::before{content:counter(m) ". ";color:var(--muted);font-weight:600}
+.mini em{font-style:normal;color:var(--muted);font-size:.8rem;text-align:right}
+.lesKaart .btn{align-self:flex-start;text-decoration:none;margin-top:auto}
+.thuisInfo{margin-top:22px;color:var(--muted);font-size:.92rem;max-width:80ch}
+/* Paneel les 2 */
+.prompt h3{font-family:var(--f-display);font-size:1rem;margin:2px 0 6px}
+.grafiek svg{width:100%;height:auto;display:block;margin-top:6px}
+.legenda{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:3px;font-size:.84rem}
+.legenda li{display:flex;align-items:center;gap:8px}
+.stip{width:14px;height:4px;border-radius:2px;display:inline-block}
+.sectie{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.leeg{color:#9aa7b8;font-style:italic;font-size:.88rem;margin:4px 0}
+.algo{margin:0;padding-left:1.4em;font-size:.88rem;display:grid;gap:4px}
+.algo li::marker{color:var(--accent);font-weight:700}
+.machine.dicht{opacity:.75}
+.machineVelden{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+.machineVelden label{font-size:.8rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.machineVelden input{padding:7px 8px;text-align:center}
+.spoor ol{margin:8px 0 0;padding-left:1.2em;font-family:var(--f-mono);font-size:.78rem;display:grid;gap:3px}
+.opt.hulp{border-style:dashed;color:var(--muted)}
+.installeer{display:flex;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid #cddcfb;background:linear-gradient(180deg,#f6f9ff,#eaf1fe)}
+.installeer p{margin:2px 0 0;color:var(--muted);font-size:.92rem;max-width:60ch}
+body.inles .installeer{display:none}
+
+
+/* Marktlab */
+.lesKaart h2{font-size:1.3rem}
+.tabelwrap{overflow-x:auto;max-width:100%}
+.invultabel,.samenvat{border-collapse:collapse;font-variant-numeric:tabular-nums;background:#fff}
+.invultabel th,.invultabel td{border:1px solid var(--line);padding:6px;text-align:center;min-width:54px}
+.invultabel th{background:var(--bg-soft);font-weight:600;font-size:.9rem}
+.invultabel input{width:58px;text-align:center;padding:7px 4px}
+.vastcel{color:var(--muted)}
+.samenvat th,.samenvat td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
+.samenvat th{background:var(--bg-soft)}
+.plotwrap svg{width:100%;max-width:440px;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:12px;touch-action:manipulation}
+.grafiek.klein svg{max-width:320px;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.algo.stappen li{color:var(--muted)}
+.algo.stappen li.gedaan{color:var(--ink)}
+.algo.stappen li.gedaan::marker{content:"✓  ";color:var(--ok)}
+.algo.stappen li.nu{color:var(--ink);font-weight:600;background:var(--accent-soft);border-radius:6px;padding:2px 6px;margin-left:-6px}
+.begrippen{margin:0;display:grid;gap:6px;font-size:.86rem}
+.begrippen dt{font-weight:700;color:var(--accent)}
+.begrippen dd{margin:0 0 4px;color:var(--ink)}
+.opt.opt-html{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px}
+.opt.opt-html svg{display:block}
+
+.installeer{display:flex;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid #cddcfb;background:linear-gradient(180deg,#f6f9ff,#eaf1fe)}
+.installeer p{margin:2px 0 0;color:var(--muted);font-size:.92rem;max-width:60ch}
+body.inles .installeer{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <a class="terug" href="#">← Alle onderdelen</a>
+      <h1 id="kopTitel">Marktlab</h1>
+      <p class="sub" id="kopSub"></p>
+    </div>
+    <div class="kopRechts">
+      <div class="voortgang" aria-live="polite"><div class="lbl"><span>Voortgang</span><span id="voortgangTxt">0 van 5</span></div><div class="balk"><i id="voortgangBalk"></i></div></div>
+      <div class="confirm" id="resetZone"></div>
+    </div>
+  </header>
+  <div class="installeer" id="installeer" hidden>
+    <div><b>Zet Marktlab op je telefoon</b><p id="installTekst">Installeer de app op je beginscherm. Hij werkt dan ook zonder internet.</p></div>
+    <button class="btn primary" type="button" id="installKnop" hidden>Installeer de app</button>
+  </div>
+  <section id="lessen" aria-label="Onderdelen"></section>
+  <p class="thuisInfo">Je werk wordt bewaard in deze browser. Ververs je de pagina, dan ga je verder waar je was. Aan het eind van elk onderdeel kopieer je je verslag en lever je het in bij je docent.</p>
+
+  <div class="grid lesView">
+    <nav class="bonnen" id="bonnen" aria-label="Stappen"></nav>
+    <main class="chat" id="chat" aria-live="polite">
+      <div id="msgs" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div class="invoer" id="invoer"></div>
+    </main>
+    <aside class="prompt" id="paneel" aria-label="Grafiek en stappenplan"></aside>
+  </div>
+  <textarea id="copyFallback" hidden readonly aria-label="Tekst om te kopiëren"></textarea>
+</div>
+<script>
+(() => {
+"use strict";
+const APP_ID = "marktlab", APP_NAAM = "Marktlab";
+/* ================= MOTOR (gedeeld door beide lessen) ================= */
+let L = null;            // de les die nu open is
+let S = null;            // toestand van die les
+let transcript = [];
+let faseStart = null;
+let RUN = {};            // wordt vervangen bij wisselen van les, zodat een oude les stopt
+const $ = id => document.getElementById(id);
+const msgs = $("msgs"), invoer = $("invoer");
+const snel = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9\- ]+/g," ").replace(/\s+/g," ").trim();
+function vind(tekst, lijst){
+  const n = " " + norm(tekst) + " ";
+  return lijst.filter(w => w.endsWith("*") ? new RegExp("\\b" + w.slice(0,-1).replace(/[-]/g,"\\-")).test(n) : n.includes(" " + w + " "));
+}
+const heeft = (t, l) => vind(t, l).length > 0;
+const woorden = t => norm(t).split(" ").filter(Boolean).length;
+const wacht = ms => new Promise(r => setTimeout(r, snel ? 0 : ms));
+const nooit = () => new Promise(() => {});
+const ASK_EXTRA = {};
+
+function leesGetal(tekst){
+  let t = String(tekst || "").replace(/[−–]/g,"-").toLowerCase().replace(/€|euro|boeken|blikjes|bakjes/g,"").replace(/\s+/g,"");
+  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g,"");   // 10.000 = tienduizend
+  t = t.replace(/,/g,".");
+  if (t.includes("=")) t = t.split("=").pop();
+  if (/^[-+]?\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+  const g = t.match(/-?\d+(?:\.\d+)?/g);
+  return g && g.length === 1 ? parseFloat(g[0]) : null;
+}
+const fmt = n => (Math.round(n * 1000) / 1000).toString().replace(".", ",");
+
+function opslagSleutel(k){ return APP_ID + "-" + k; }
+function bewaar(){ if (!L) return; try { localStorage.setItem(opslagSleutel(L.key), JSON.stringify({S, transcript, faseStart})); } catch(e){} }
+function laad(k){ try { const d = JSON.parse(localStorage.getItem(opslagSleutel(k)) || "null"); return d && d.S ? d : null; } catch(e){ return null; } }
+function wis(k){ try { localStorage.removeItem(opslagSleutel(k)); } catch(e){} }
+function naamOnthouden(n){ try { localStorage.setItem(APP_ID + "-naam", n); } catch(e){} }
+function naamOpgeslagen(){ try { return localStorage.getItem(APP_ID + "-naam") || ""; } catch(e){ return ""; } }
+
+function log(vraag, antwoord, zelf){
+  S.log.push({fase: S.fase + 1, vraag, antwoord: typeof antwoord === "string" ? antwoord : JSON.stringify(antwoord), zelf});
+  S.stappen++; if (zelf) S.zelf++;
+}
+
+function toonBonnen(){
+  if (!L) return;
+  $("bonnen").innerHTML = L.fasen.map((f,i) => `<div class="bon ${i === S.fase && !S.klaar ? "actief" : ""} ${i < S.fase || S.klaar ? "klaar" : ""}">
+    <div class="nr" aria-label="Stap ${i+1}">${i+1}</div><div class="naam">${esc(f.naam)}</div><div class="ct">${esc(f.ct)}</div></div>`).join("");
+  const af = S.klaar ? L.fasen.length : S.fase;
+  $("voortgangTxt").textContent = `${af} van ${L.fasen.length} afgerond`;
+  $("voortgangBalk").style.width = (af / L.fasen.length * 100) + "%";
+}
+function toonPrompt(){ if (L && L.paneel) L.paneel(); }
+
+function voegToe(cls, html, opslaan = true){
+  const d = document.createElement("div");
+  d.className = "msg " + cls; d.innerHTML = html;
+  msgs.appendChild(d);
+  if (opslaan) transcript.push({cls, html});
+  requestAnimationFrame(() => invoer.scrollIntoView({block:"nearest", behavior: snel ? "auto" : "smooth"}));
+  return d;
+}
+async function bot(html, cls = ""){
+  const mijn = RUN;
+  const t = voegToe("bot typing", APP_NAAM + " denkt na…", false);
+  await wacht(320);
+  t.remove();
+  if (mijn !== RUN) return nooit();
+  voegToe("bot " + cls, html);
+}
+async function faseKop(i){
+  S.fase = i; toonBonnen(); bewaar();
+  voegToe("fase", `<span class="eyebrow">Stap ${i+1} · ${esc(L.fasen[i].ct)}</span><b>${esc(L.fasen[i].naam)}</b>`);
+}
+
+function ask(spec){
+  const mijn = RUN;
+  if (mijn !== RUN) return nooit();
+  return new Promise(resolve => {
+    invoer.innerHTML = "";
+    const klaar = (waarde, tonen) => {
+      if (mijn !== RUN) return;
+      invoer.innerHTML = "";
+      voegToe("me", esc(tonen));
+      bewaar();
+      resolve(waarde);
+    };
+    if (spec.type === "text" || spec.type === "area"){
+      const id = "inv-" + (spec.id || "veld");
+      if (spec.label) invoer.insertAdjacentHTML("beforeend", `<label for="${id}">${esc(spec.label)}</label>`);
+      const el = document.createElement(spec.type === "text" ? "input" : "textarea");
+      if (spec.type === "text"){ el.type = "text"; el.setAttribute("inputmode", spec.inputmode || "text"); }
+      el.id = id; el.placeholder = spec.placeholder || ""; el.value = spec.value || "";
+      el.autocomplete = "off";
+      invoer.appendChild(el);
+      const rij = document.createElement("div"); rij.className = "rij";
+      rij.innerHTML = `<button class="btn primary" type="button" data-stuur>Verstuur</button>${spec.hulp ? '<button class="btn" type="button" data-hulp>Help me in kleine stappen</button>' : ""}${spec.type === "area" ? '<span class="hint">of Ctrl + Enter</span>' : ""}`;
+      invoer.appendChild(rij);
+      const stuur = () => { const v = el.value.trim(); if (!v){ el.focus(); return; } klaar(v, v); };
+      rij.querySelector("[data-stuur]").onclick = stuur;
+      const h = rij.querySelector("[data-hulp]"); if (h) h.onclick = () => klaar("?", "Help me in kleine stappen");
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (spec.type === "text" || e.ctrlKey || e.metaKey)){ e.preventDefault(); stuur(); }
+      });
+      el.focus({preventScroll:true});
+    }
+    else if (spec.type === "choice"){
+      const rij = document.createElement("div"); rij.className = "rij";
+      spec.options.forEach(o => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "opt" + (o.value === "?" ? " hulp" : "") + (o.html ? " opt-html" : ""); if (o.html){ b.innerHTML = o.html + `<span>${esc(o.label)}</span>`; b.setAttribute("aria-label", o.label); } else b.textContent = o.label;
+        b.onclick = () => klaar(o.value, o.label);
+        rij.appendChild(b);
+      });
+      invoer.appendChild(rij);
+    }
+    else if (spec.type === "fields"){
+      spec.fields.forEach(f => {
+        invoer.insertAdjacentHTML("beforeend", `<label for="inv-${f.id}">${esc(f.label)}</label><input type="text" id="inv-${f.id}" autocomplete="off" placeholder="${esc(f.placeholder || "")}" value="${esc(f.value || "")}">`);
+      });
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn primary"; b.textContent = "Verstuur";
+      const rij = document.createElement("div"); rij.className = "rij"; rij.appendChild(b); invoer.appendChild(rij);
+      b.onclick = () => {
+        const out = {}; let leeg = null;
+        spec.fields.forEach(f => { out[f.id] = $("inv-" + f.id).value.trim(); if (!out[f.id] && !leeg) leeg = $("inv-" + f.id); });
+        if (leeg){ leeg.focus(); return; }
+        klaar(out, spec.fields.map(f => `${f.label}: ${out[f.id]}`).join("\n"));
+      };
+    }
+    else if (spec.type === "multi"){
+      spec.items.forEach(it => invoer.insertAdjacentHTML("beforeend",
+        `<label class="check" for="inv-${it.id}"><input type="checkbox" id="inv-${it.id}"><span>${esc(it.label)}</span></label>`));
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn primary"; b.textContent = "Klaar met kiezen";
+      const rij = document.createElement("div"); rij.className = "rij"; rij.appendChild(b); invoer.appendChild(rij);
+      b.onclick = () => {
+        const gekozen = spec.items.filter(it => $("inv-" + it.id).checked);
+        klaar(gekozen.map(it => it.id), gekozen.length ? gekozen.map(it => "✓ " + it.label).join("\n") : "(niets gekozen)");
+      };
+    }
+    else if (ASK_EXTRA[spec.type]){ ASK_EXTRA[spec.type](spec, klaar); }
+    else if (spec.type === "order"){
+      const gekozen = [];
+      invoer.insertAdjacentHTML("beforeend", `<div class="hint">${esc(spec.uitleg || "Klik de onderdelen aan in de goede volgorde.")}</div><div class="volgorde" id="volg"></div><div class="rij" id="pool"></div>`);
+      const teken = () => {
+        $("volg").innerHTML = gekozen.length ? gekozen.map((g,i) => `<span class="chip">${i+1}. ${esc(g)}</span>`).join("") : '<span class="hint">Nog niets gekozen</span>';
+        $("pool").innerHTML = "";
+        spec.items.filter(it => !gekozen.includes(it)).forEach(it => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = it;
+          b.onclick = () => { gekozen.push(it); teken(); };
+          $("pool").appendChild(b);
+        });
+        if (gekozen.length){
+          const w = document.createElement("button"); w.type = "button"; w.className = "btn small"; w.textContent = "Opnieuw";
+          w.onclick = () => { gekozen.length = 0; teken(); }; $("pool").appendChild(w);
+        }
+        if (gekozen.length === spec.items.length){
+          const k = document.createElement("button"); k.type = "button"; k.className = "btn primary"; k.textContent = "Dit is mijn volgorde";
+          k.onclick = () => klaar([...gekozen], gekozen.join(" → ")); $("pool").appendChild(k);
+        }
+      };
+      teken();
+    }
+  });
+}
+
+async function kopieer(tekst, statusEl){
+  try { await navigator.clipboard.writeText(tekst); statusEl.textContent = "Gekopieerd"; }
+  catch(e){
+    const f = $("copyFallback"); f.hidden = false; f.value = tekst; f.focus(); f.select();
+    statusEl.textContent = "Kopiëren lukte niet automatisch. De tekst staat onderaan geselecteerd: druk op Ctrl + C.";
+  }
+  setTimeout(() => { statusEl.textContent = ""; }, 5000);
+}
+function koppelVerslag(el){
+  const b = el.querySelector("[data-verslag]"); if (b) b.onclick = () => kopieer(L.verslag(), el.querySelector("[data-status]"));
+}
+
+/* Gedeelde bouwstenen voor oefenvragen (les 2) */
+function klopt(antwoord, juist){
+  if (typeof juist === "number"){ const g = leesGetal(antwoord); return g !== null && Math.abs(g - juist) < 1e-6; }
+  return antwoord === juist;
+}
+function vraagSpec(st, metHulp){
+  return st.opties
+    ? {type:"choice", options:[...st.opties.map(([l,v,h]) => ({label:l, value:v, html:h})), ...(metHulp ? [{label:"Help me in kleine stappen", value:"?"}] : [])]}
+    : {type:"text", placeholder:"Typ je antwoord (bijv. 2 of -1,5)", inputmode:"decimal", hulp:metHulp};
+}
+async function denkstap(st){
+  for (let poging = 1; poging <= 2; poging++){
+    await bot(`<p>${st.vraag}</p>`);
+    const a = await ask(vraagSpec(st, false));
+    if (klopt(a, st.juist)){ log(st.vraag.replace(/<[^>]+>/g,""), a, poging === 1); await bot(`<p>${st.uitleg}</p>`, "goed"); return; }
+    if (poging === 1) await bot("<p>Nog niet. Lees de vraag nog eens rustig.</p>", "tip");
+    else { log(st.vraag.replace(/<[^>]+>/g,"") + " (uitgelegd)", a, false); await bot(`<p>Uitleg: ${st.uitleg}</p>`, "tip"); }
+  }
+}
+async function opgave(o){
+  await bot(`${o.context || ""}<p><b>${o.vraag}</b></p>`);
+  let a = await ask(vraagSpec(o, true));
+  if (a !== "?" && klopt(a, o.juist)){
+    log(o.vraag.replace(/<[^>]+>/g,""), a, true);
+    await bot(`<p>Goed, en helemaal zelf! ${o.uitleg}</p>`, "goed");
+    if (o.na) await o.na();
+    return;
+  }
+  await bot(a === "?" ? "<p>Prima. We knippen het probleem op in kleinere stappen (<b>decompositie</b>).</p>" : "<p>Nog niet. We knippen het probleem op in kleinere stappen (<b>decompositie</b>).</p>", "tip");
+  for (const st of o.stappen) await denkstap(st);
+  await bot(`<p>Terug naar de hoofdvraag. Gebruik wat je net hebt uitgezocht.</p><p><b>${o.vraag}</b></p>`);
+  a = await ask(vraagSpec(o, false));
+  const ok = klopt(a, o.juist);
+  log(o.vraag.replace(/<[^>]+>/g,"") + " (na denkstappen)", a, false);
+  await bot(ok ? `<p>Goed! ${o.uitleg}</p>` : `<p>Het antwoord: ${o.uitleg}</p>`, ok ? "goed" : "tip");
+  if (o.na) await o.na();
+}
+async function doorvraag(tekst, model){
+  await bot(`<p><b>Doorvraag.</b> ${tekst}</p>`);
+  const eigen = await ask({type:"area", placeholder:"Jouw antwoord in één of twee zinnen"});
+  log("Doorvraag: " + tekst.replace(/<[^>]+>/g,""), eigen, true);
+  await bot(`<p>Vergelijk met dit modelantwoord:</p><div class="quote">${esc(model)}</div><p>Klopt jouw antwoord hiermee?</p>`);
+  const oordeel = await ask({type:"choice", options:[{label:"Ja",value:"ja"},{label:"Deels",value:"deels"},{label:"Nee",value:"nee"}]});
+  log("Zelfbeoordeling doorvraag", oordeel, true);
+}
+async function ctReflectie(opties){
+  await bot("<p>Laatste vraag. Welke CT-strategie heb je in deze les het meest gebruikt?</p>");
+  const ct = await ask({type:"choice", options: opties.map(x => ({label:x, value:x}))});
+  await bot(`<p>Geef één voorbeeld uit deze les waarin je ${esc(ct.toLowerCase())} gebruikte.</p>`);
+  const vb = await ask({type:"area", placeholder:"In stap … deed ik …"});
+  log("Reflectie CT-strategie", `${ct}: ${vb}`, true);
+}
+function afsluiting(extra){
+  S.klaar = true; toonBonnen(); bewaar();
+  const d = voegToe("bot goed", `<p><b>Klaar, ${esc(S.naam)}!</b> Je hebt ${S.zelf} van de ${S.stappen} stappen zelfstandig gezet. ${extra}</p>
+    <p>Kopieer je verslag en lever het in bij je docent (Teams, Magister of een Word-bestand).</p>
+    <div class="rij"><button class="btn primary" type="button" data-verslag>Kopieer verslag</button><span class="hint" data-status></span></div>`);
+  koppelVerslag(d);
+  invoer.innerHTML = "";
+}
+function verslagStappen(regels){
+  regels.push("--- Alle stappen ---");
+  S.log.forEach(l => regels.push(`[Stap ${l.fase}] ${l.vraag}${l.zelf ? "" : " (met hulp)"}: ${l.antwoord}`));
+  return regels.join("\n");
+}
+
+/* ================= GRAFIEK: P verticaal, Q horizontaal ================= */
+const KLEUR = {v:"var(--accent)", a:"#ea580c", v2:"#0d9488", a2:"#b91c1c", punt:"var(--ink)"};
+const Qvan = (l, P) => l.a * P + l.b;
+const fmt0 = n => (Math.round(n * 100) / 100).toString().replace(".", ",");
+function lijnFormule(l, naam){
+  const a = l.a === -1 ? "−" : l.a === 1 ? "" : (l.a < 0 ? "−" : "") + fmt0(Math.abs(l.a));
+  return `${naam} = ${a}P ${l.b < 0 ? "−" : "+"} ${fmt0(Math.abs(l.b))}`;
+}
+/* Deel van de lijn Q = aP + b waar 0 ≤ Q ≤ Qmax en 0 ≤ P ≤ Pmax */
+function lijnStuk(l, Qmax, Pmax){
+  if (l.vast !== undefined) return [[l.vast, 0], [l.vast, Pmax]];
+  let lo = 0, hi = Pmax;
+  const p0 = -l.b / l.a, pM = (Qmax - l.b) / l.a;
+  if (l.a < 0){ hi = Math.min(hi, p0); lo = Math.max(lo, pM); }
+  else { lo = Math.max(lo, p0); hi = Math.min(hi, pM); }
+  if (lo > hi) return null;
+  return [[Qvan(l, lo), lo], [Qvan(l, hi), hi]];
+}
+function econSVG(g, opts = {}){
+  const W = opts.W || 330, H = opts.H || 280, pl = 40, pr = 14, pt = 28, pb = 38;
+  const {Qmax, Pmax, Qstap, Pstap} = g;
+  const sx = Q => pl + Q / Qmax * (W - pl - pr), sy = P => pt + (Pmax - P) / Pmax * (H - pt - pb);
+  let o = "";
+  const lq = opts.Qlabelstap || Qstap * (Qmax / Qstap > 12 ? 2 : 1), lp = opts.Plabelstap || Pstap * (Pmax / Pstap > 10 ? 2 : 1);
+  for (let q = 0; q <= Qmax + 1e-9; q += Qstap){
+    o += `<line x1="${sx(q)}" y1="${sy(0)}" x2="${sx(q)}" y2="${sy(Pmax)}" stroke="var(--line)" stroke-width="1"/>`;
+    if (Math.abs(q / lq - Math.round(q / lq)) < 1e-9) o += `<text x="${sx(q)}" y="${H - pb + 15}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${fmt0(q)}</text>`;
+  }
+  for (let p = 0; p <= Pmax + 1e-9; p += Pstap){
+    o += `<line x1="${sx(0)}" y1="${sy(p)}" x2="${sx(Qmax)}" y2="${sy(p)}" stroke="var(--line)" stroke-width="1"/>`;
+    if (Math.abs(p / lp - Math.round(p / lp)) < 1e-9) o += `<text x="${pl - 6}" y="${sy(p) + 3.5}" font-size="10.5" text-anchor="end" fill="var(--muted)">${fmt0(p)}</text>`;
+  }
+  o += `<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(Qmax)}" y2="${sy(0)}" stroke="var(--muted)" stroke-width="1.5"/><line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(Pmax)}" stroke="var(--muted)" stroke-width="1.5"/>`;
+  o += `<text x="${sx(Qmax)}" y="${H - 4}" font-size="11" text-anchor="end" fill="var(--muted)">${esc(g.Qlabel || "Q")}</text>`;
+  o += `<text x="${pl - 34}" y="${pt - 14}" font-size="11" fill="var(--muted)">${esc(g.Plabel || "P")}</text>`;
+  const bezet = [];
+  (g.lijnen || []).forEach(l => {
+    const s = lijnStuk(l, Qmax, Pmax); if (!s) return;
+    const [[q1,p1],[q2,p2]] = s;
+    o += `<line x1="${sx(q1)}" y1="${sy(p1)}" x2="${sx(q2)}" y2="${sy(p2)}" stroke="${l.kleur}" stroke-width="2.8" stroke-linecap="round" ${l.stippel ? 'stroke-dasharray="6 5"' : ""} ${l.vaag ? 'opacity=".35"' : ""}/>`;
+    const top = p1 > p2 ? [q1,p1] : [q2,p2];
+    if (l.naam){
+      let lx = Math.min(sx(top[0]) + 6, W - 8 - l.naam.length * 7), ly = Math.max(sy(top[1]) + 4, pt + 4);
+      while (bezet.some(([bx,by]) => Math.abs(bx - lx) < 30 && Math.abs(by - ly) < 13)) ly += 14;
+      bezet.push([lx, ly]);
+      o += `<text x="${lx}" y="${ly}" font-size="12" font-weight="700" fill="${l.kleur}" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(l.naam)}</text>`;
+    }
+  });
+  if (g.E){
+    o += `<line x1="${sx(0)}" y1="${sy(g.E.P)}" x2="${sx(g.E.Q)}" y2="${sy(g.E.P)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+    o += `<line x1="${sx(g.E.Q)}" y1="${sy(0)}" x2="${sx(g.E.Q)}" y2="${sy(g.E.P)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+  }
+  (g.punten || []).forEach(pt_ => {
+    o += `<circle cx="${sx(pt_.Q)}" cy="${sy(pt_.P)}" r="5" fill="${pt_.vol ? (pt_.kleur || "var(--ink)") : "#fff"}" stroke="${pt_.kleur || "var(--ink)"}" stroke-width="2"/>`;
+    if (pt_.label){
+      const rechts = sx(pt_.Q) < W - 120;
+      o += `<text x="${sx(pt_.Q) + (rechts ? 9 : -9)}" y="${sy(pt_.P) - 8}" font-size="11.5" font-weight="700" text-anchor="${rechts ? "start" : "end"}" fill="var(--ink)" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(pt_.label)}</text>`;
+    }
+  });
+  if (g.E && g.E.label) o += `<circle cx="${sx(g.E.Q)}" cy="${sy(g.E.P)}" r="5.5" fill="#fff" stroke="var(--ink)" stroke-width="2.2"/><text x="${sx(g.E.Q) + 9}" y="${sy(g.E.P) - 8}" font-size="12" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(g.E.label)}</text>`;
+  return {svg:`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria || "Grafiek met prijs verticaal en hoeveelheid horizontaal")}">${o}${opts.extra || ""}</svg>`, sx, sy, W, H, pl, pr, pt, pb};
+}
+
+/* ---------- Invoertype: tabel invullen ---------- */
+ASK_EXTRA.tabel = (spec, klaar) => {
+  const id = "tab" + Math.random().toString(36).slice(2,7);
+  const kop = `<tr><th scope="row">P (€)</th>${spec.prijzen.map(p => `<th>${fmt0(p)}</th>`).join("")}</tr>`;
+  const rijen = spec.rijen.map(r => `<tr><th scope="row">${esc(r.naam)}</th>${spec.prijzen.map((p,i) => {
+    const vast = r.gegeven && r.gegeven[i] !== undefined;
+    return `<td>${vast ? `<span class="vastcel">${fmt0(r.gegeven[i])}</span>` : `<input type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(r.naam)} bij P = ${fmt0(p)}" data-r="${esc(r.naam)}" data-i="${i}" value="${esc((spec.waarden && spec.waarden[r.naam] && spec.waarden[r.naam][i]) ?? "")}">`}</td>`;
+  }).join("")}</tr>`).join("");
+  invoer.insertAdjacentHTML("beforeend", `<div class="tabelwrap"><table class="invultabel" id="${id}">${kop}${rijen}</table></div><div class="rij"><button class="btn primary" type="button" data-stuur>Controleer mijn tabel</button><span class="hint">Komt er een negatief getal uit? Vul dan 0 in.</span></div>`);
+  invoer.querySelector("[data-stuur]").onclick = () => {
+    const uit = {}; let leeg = null;
+    invoer.querySelectorAll(`#${id} input`).forEach(inp => {
+      (uit[inp.dataset.r] ||= [])[+inp.dataset.i] = inp.value.trim();
+      if (!inp.value.trim() && !leeg) leeg = inp;
+    });
+    if (leeg){ leeg.focus(); return; }
+    klaar(uit, spec.rijen.map(r => `${r.naam}: ${spec.prijzen.map((p,i) => (r.gegeven && r.gegeven[i] !== undefined) ? fmt0(r.gegeven[i]) : uit[r.naam][i]).join(" · ")}`).join("\n"));
+  };
+};
+
+/* ---------- Invoertype: punten aantikken in een grafiek ---------- */
+ASK_EXTRA.plot = (spec, klaar) => {
+  const g = spec.grafiek, punten = (spec.start || []).slice();
+  const wrap = document.createElement("div"); wrap.className = "plotwrap";
+  const info = document.createElement("div"); info.className = "hint";
+  const rij = document.createElement("div"); rij.className = "rij";
+  rij.innerHTML = `<button class="btn primary" type="button" data-stuur>Controleer</button><button class="btn small" type="button" data-wis>Laatste punt weg</button>`;
+  invoer.appendChild(wrap); invoer.appendChild(info); invoer.appendChild(rij);
+  const teken = () => {
+    const r = econSVG({...g, punten:[...(g.punten || []), ...punten.map(p => ({...p, kleur:spec.kleur || "var(--ink)", vol:true, label:`(${fmt0(p.Q)}; ${fmt0(p.P)})`}))]}, {W:360, H:300, aria:"Tik in de grafiek om een punt te zetten"});
+    wrap.innerHTML = r.svg;
+    const svg = wrap.querySelector("svg");
+    svg.style.cursor = "crosshair";
+    svg.addEventListener("click", e => {
+      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const m = svg.getScreenCTM(); if (!m) return;
+      const c = pt.matrixTransform(m.inverse());
+      let Q = (c.x - r.pl) / (r.W - r.pl - r.pr) * g.Qmax, P = g.Pmax - (c.y - r.pt) / (r.H - r.pt - r.pb) * g.Pmax;
+      Q = Math.round(Q / g.Qstap) * g.Qstap; P = Math.round(P / g.Pstap) * g.Pstap;
+      if (Q < 0 || P < 0 || Q > g.Qmax || P > g.Pmax) return;
+      if (spec.max && punten.length >= spec.max) punten.shift();
+      punten.push({Q, P}); teken();
+    });
+    info.textContent = punten.length ? `Jouw punten: ${punten.map(p => `(Q = ${fmt0(p.Q)}; P = ${fmt0(p.P)})`).join(", ")}` : (spec.uitleg || "Tik in de grafiek om een punt te zetten.");
+  };
+  teken();
+  rij.querySelector("[data-wis]").onclick = () => { punten.pop(); teken(); };
+  rij.querySelector("[data-stuur]").onclick = () => {
+    if (punten.length < (spec.min || 1)){ info.textContent = `Zet minstens ${spec.min || 1} punt${(spec.min || 1) > 1 ? "en" : ""}.`; return; }
+    klaar(punten.slice(), punten.map(p => `(Q = ${fmt0(p.Q)}; P = ${fmt0(p.P)})`).join(", "));
+  };
+};
+
+/* Kleine grafiekjes voor 'stand van de lijn' */
+function miniGrafiek(soort){
+  const lijn = {steil:'<line x1="22" y1="10" x2="40" y2="70" />', vlak:'<line x1="10" y1="30" x2="92" y2="62" />', verticaal:'<line x1="55" y1="8" x2="55" y2="72" />', stijgend:'<line x1="22" y1="66" x2="90" y2="14" />'}[soort];
+  return `<svg viewBox="0 0 100 86" width="96" height="82" aria-hidden="true"><line x1="10" y1="6" x2="10" y2="74" stroke="var(--muted)" stroke-width="1.5"/><line x1="10" y1="74" x2="96" y2="74" stroke="var(--muted)" stroke-width="1.5"/><text x="2" y="12" font-size="9" fill="var(--muted)">P</text><text x="90" y="84" font-size="9" fill="var(--muted)">Q</text><g stroke="var(--accent)" stroke-width="3" stroke-linecap="round">${lijn}</g></svg>`;
+}
+
+/* ================= MARKTLAB: gedeelde gegevens ================= */
+const K = (...o) => o.map((l,i) => [l, String(i+1)]);
+const QV = {a:-2, b:24}, QA = {a:2, b:-4};
+const G_FRIET = {Qmax:24, Pmax:14, Qstap:2, Pstap:1, Qlabel:"Q × 1.000", Plabel:"P in €"};
+const lijnV = (extra = {}) => ({...QV, naam:"Qv", kleur:KLEUR.v, formule:"Qv = −2P + 24", ...extra});
+const lijnA = (extra = {}) => ({...QA, naam:"Qa", kleur:KLEUR.a, formule:"Qa = 2P − 4", ...extra});
+const NIEUW = () => ({naam:"", fase:0, zelf:0, stappen:0, log:[], klaar:false, graf:null, stap:0, begrippen:[]});
+
+function zetGraf(g){ S.graf = g; toonPrompt(); bewaar(); }
+function zetStap(n){ S.stap = n; toonPrompt(); bewaar(); }
+function begrip(term, uitleg){ if (!S.begrippen.some(b => b[0] === term)) S.begrippen.push([term, uitleg]); toonPrompt(); bewaar(); }
+
+function paneelMarkt(){
+  const g = S.graf;
+  const leg = g && g.lijnen ? g.lijnen.filter(l => l.formule).map(l => `<li><span class="stip" style="background:${l.kleur}"></span>${esc(l.formule)}</li>`).join("") : "";
+  const stappen = L.stappen.map((s,i) => `<li class="${i < S.stap ? "gedaan" : i === S.stap && !S.klaar ? "nu" : ""}">${s}</li>`).join("");
+  const begr = S.begrippen.length ? `<div class="sectie"><div class="eyebrow">Spiekbriefje</div><h3>Begrippen</h3><dl class="begrippen">${S.begrippen.map(([t,u]) => `<dt>${esc(t)}</dt><dd>${esc(u)}</dd>`).join("")}</dl></div>` : "";
+  $("paneel").innerHTML = `<div class="eyebrow">Live</div><h2>Grafiek</h2>
+    <div class="grafiek">${g ? econSVG(g).svg : '<p class="leeg">De grafiek verschijnt zodra je ermee aan de slag gaat.</p>'}</div>
+    ${leg ? `<ul class="legenda">${leg}</ul>` : ""}
+    <div class="sectie"><div class="eyebrow">${esc(L.stappenKop)}</div><h3>${esc(L.stappenTitel)}</h3><ol class="algo stappen">${stappen}</ol></div>${begr}`;
+}
+
+/* Tabel controleren: geeft lijst met foute cellen */
+function fouteCellen(antw, naam, prijzen, lijn){
+  return prijzen.map((p,i) => ({p, i, juist: Math.max(0, Qvan(lijn, p)), gegeven: leesGetal(antw[naam][i])}))
+    .filter(c => c.gegeven === null || Math.abs(c.gegeven - c.juist) > 1e-9);
+}
+async function tabelOpgave(naam, lijn, prijzen, gegevenRijen = []){
+  let waarden = {};
+  for (let poging = 1; poging <= 3; poging++){
+    const antw = await ask({type:"tabel", prijzen, rijen:[...gegevenRijen, {naam}], waarden});
+    const fout = fouteCellen(antw, naam, prijzen, lijn);
+    if (!fout.length){ log(`Tabel ${naam}`, antw[naam].join(" · "), poging === 1); await bot(`<p>Je hele rij voor ${naam} klopt. Je hebt het stappenplan ${prijzen.length} keer precies zo uitgevoerd: dat is een <b>algoritme</b>.</p>`, "goed"); return; }
+    waarden = {[naam]: antw[naam].map((w,i) => fout.some(f => f.i === i) ? "" : w)};
+    if (poging === 1){
+      await bot(`<p>${fout.length === 1 ? "Eén vakje klopt" : `${fout.length} vakjes kloppen`} nog niet. De goede vakjes laat ik staan. Kijk naar de lege vakjes.</p>`, "tip");
+      const f = fout[0];
+      await denkstap({vraag:`Reken samen het vakje bij P = ${fmt0(f.p)}: ${lijn.a < 0 ? "−" : ""}${fmt0(Math.abs(lijn.a))} × ${fmt0(f.p)} ${lijn.b < 0 ? "−" : "+"} ${fmt0(Math.abs(lijn.b))} = ?${Qvan(lijn, f.p) < 0 ? " (en let op: minder dan niks kan niet)" : ""}`, juist:f.juist,
+        uitleg:`${lijn.a < 0 ? "−" : ""}${fmt0(Math.abs(lijn.a))} × ${fmt0(f.p)} ${lijn.b < 0 ? "−" : "+"} ${fmt0(Math.abs(lijn.b))} = ${fmt0(Qvan(lijn, f.p))}${Qvan(lijn, f.p) < 0 ? ", dus je schrijft 0" : ""}.`});
+      await bot("<p>Vul de lege vakjes nu opnieuw in.</p>");
+    } else if (poging === 2){
+      await bot(`<p>Bijna. Tip: vermenigvuldig eerst, en tel of trek daarna pas af. Bij een min voor het getal: ${lijn.a < 0 ? "−2 × 6 = −12" : "2 × 6 = 12"}.</p>`, "tip");
+    } else {
+      log(`Tabel ${naam} (uitgelegd)`, antw[naam].join(" · "), false);
+      await bot(`<p>De goede rij is: ${prijzen.map(p => `P = ${fmt0(p)} → ${fmt0(Math.max(0, Qvan(lijn,p)))}`).join(", ")}.</p>`, "tip");
+    }
+  }
+}
+async function plotOpgave(lijn, naam, grafiek, kleur){
+  let start = [];
+  for (let poging = 1; poging <= 3; poging++){
+    const pts = await ask({type:"plot", grafiek, min:2, kleur, start, uitleg:`Tik minstens twee punten van ${naam} aan. Je kunt de punten uit je tabel gebruiken.`});
+    const fout = pts.filter(p => Math.abs(Qvan(lijn, p.P) - p.Q) > 1e-9);
+    const goed = pts.filter(p => !fout.includes(p));
+    if (!fout.length){ log(`Punten ${naam}`, pts.map(p => `(${p.Q};${p.P})`).join(" "), poging === 1); await bot(`<p>Al je punten liggen op ${naam}. Nu kan ik de lijn erdoor trekken.</p>`, "goed"); return; }
+    start = goed;
+    const f = fout[0];
+    if (poging < 3){
+      await bot(`<p>Het punt (Q = ${fmt0(f.Q)}; P = ${fmt0(f.P)}) ligt niet op ${naam}. De goede punten laat ik staan.</p>`, "tip");
+      await denkstap({vraag:`Bij P = ${fmt0(f.P)}: hoeveel is ${naam}? (in duizenden)`, juist:Math.max(0, Qvan(lijn, f.P)), uitleg:`${naam} = ${fmt0(Qvan(lijn, f.P))}${Qvan(lijn, f.P) < 0 ? ", dus 0" : ""}. Het punt hoort dus bij Q = ${fmt0(Math.max(0, Qvan(lijn, f.P)))}.`});
+      await bot("<p>Zet je punten nog een keer. Let op: Q staat horizontaal en P verticaal.</p>");
+    } else { log(`Punten ${naam} (uitgelegd)`, pts.map(p => `(${p.Q};${p.P})`).join(" "), false); await bot(`<p>Voorbeelden van punten op ${naam}: ${[2,4,6,8].map(p => `(Q = ${fmt0(Qvan(lijn,p))}; P = ${p})`).filter((_,i) => Qvan(lijn,[2,4,6,8][i]) >= 0).join(", ")}.</p>`, "tip"); }
+  }
+}
+
+/* ================= ONDERDEEL 1 · THEORIE ================= */
+const G_THEO = {Qmax:20, Pmax:8, Qstap:2, Pstap:1, Qlabel:"Q", Plabel:"P in €"};
+const QV3 = {a:-3, b:18};
+async function t1(){
+  await faseKop(0); zetStap(0);
+  await bot("<p>Op elke markt heb je twee kanten. De <b>vragers</b> willen iets kopen: dat zijn de <b>consumenten</b>. De <b>aanbieders</b> willen iets verkopen: dat zijn de <b>producenten</b>.</p>");
+  await denkstap({vraag:"Je koopt op een festival een bakje friet. Ben jij dan vrager of aanbieder?", opties:K("Vrager (consument)","Aanbieder (producent)"), juist:"1", uitleg:"Jij koopt, dus jij bent de vrager: de consument."});
+  await denkstap({vraag:"En de frietkraam?", opties:K("Vrager (consument)","Aanbieder (producent)"), juist:"2", uitleg:"De frietkraam maakt en verkoopt: de producent."});
+  begrip("Consument / vrager", "Koopt goederen en diensten om in zijn behoeften te voorzien.");
+  begrip("Producent / aanbieder", "Maakt en verkoopt goederen en diensten.");
+  await bot("<p>Producenten maken <b>goederen</b> (iets wat je kunt vastpakken) en <b>diensten</b> (iets wat iemand voor je doet).</p>");
+  await denkstap({vraag:"Is een bakje friet een goed of een dienst?", opties:K("Een goed","Een dienst"), juist:"1", uitleg:"Je kunt het vastpakken: een goed (materieel)."});
+  await denkstap({vraag:"En een bezoek aan de kapper?", opties:K("Een goed","Een dienst"), juist:"2", uitleg:"Iemand doet iets voor je, je neemt niets mee: een dienst (niet-materieel)."});
+  begrip("Goed / dienst", "Een goed kun je vastpakken (materieel). Een dienst is iets wat iemand voor je doet (niet-materieel).");
+}
+async function t2(){
+  await faseKop(1); zetStap(1);
+  await bot("<p>De <b>vraaglijn</b> laat zien hoeveel mensen willen kopen bij elke prijs. Voorbeeld: <b>Qv = −3P + 18</b>. Qv is de gevraagde hoeveelheid, P is de prijs.</p>");
+  await opgave({vraag:"VOORSPEL: wat gebeurt er met de gevraagde hoeveelheid als de prijs stijgt?", opties:K("Die daalt","Die stijgt","Die blijft gelijk"), juist:"1",
+    uitleg:"Hoe hoger de prijs, hoe minder mensen kopen. Dat heet een negatief verband: de vraaglijn loopt naar beneden.",
+    stappen:[
+      {vraag:"Bereken Qv als P = 2. (−3 × 2 + 18)", juist:12, uitleg:"−6 + 18 = 12."},
+      {vraag:"Bereken Qv als P = 4.", juist:6, uitleg:"−12 + 18 = 6."},
+      {vraag:"De prijs ging van 2 naar 4. Wat deed Qv?", opties:K("Qv daalde","Qv steeg"), juist:"1", uitleg:"Van 12 naar 6: de gevraagde hoeveelheid daalt."}
+    ]});
+  zetGraf({...G_THEO, lijnen:[{...QV3, naam:"Qv", kleur:KLEUR.v, formule:"Qv = −3P + 18"}]});
+  begrip("Vraaglijn", "Verband tussen de prijs en de gevraagde hoeveelheid. Loopt naar beneden: hogere prijs, minder vraag.");
+  await bot("<p>Twee punten op de vraaglijn hebben een eigen naam.</p><p><b>Maximale vraag</b>: de hoeveelheid die mensen willen als het product <i>gratis</i> is (P = 0).</p>");
+  await opgave({vraag:"Bereken de maximale vraag bij Qv = −3P + 18.", juist:18, uitleg:"Bij P = 0 is Qv = −3 × 0 + 18 = 18.",
+    stappen:[
+      {vraag:"Welke prijs hoort bij de maximale vraag?", juist:0, uitleg:"Gratis: P = 0."},
+      {vraag:"Vul P = 0 in: −3 × 0 + 18 = ?", juist:18, uitleg:"0 + 18 = 18."}
+    ]});
+  begrip("Maximale vraag", "De gevraagde hoeveelheid als het product gratis is (P = 0). Hier snijdt Qv de Q-as.");
+  await bot("<p><b>Maximale betalingsbereidheid</b>: de hoogste prijs die mensen nog willen betalen. Bij een hogere prijs koopt niemand meer (Qv = 0).</p>");
+  await opgave({vraag:"Bereken de maximale betalingsbereidheid bij Qv = −3P + 18.", juist:6, uitleg:"0 = −3P + 18, dus 3P = 18, dus P = €6.",
+    stappen:[
+      {vraag:"Hoeveel is Qv als niemand meer koopt?", juist:0, uitleg:"Niemand koopt: Qv = 0."},
+      {vraag:"0 = −3P + 18. Breng −3P naar links. Hoeveel is 3P?", juist:18, uitleg:"3P = 18."},
+      {vraag:"Hoeveel is P dan?", juist:6, uitleg:"18 : 3 = 6."}
+    ]});
+  begrip("Maximale betalingsbereidheid", "De hoogste prijs die vragers nog willen betalen (Qv = 0). Hier snijdt Qv de P-as.");
+  zetGraf({...G_THEO, lijnen:[{...QV3, naam:"Qv", kleur:KLEUR.v, formule:"Qv = −3P + 18"}], punten:[{Q:18,P:0,label:"Maximale vraag",kleur:KLEUR.v,vol:true},{Q:0,P:6,label:"Max. betalingsbereidheid",kleur:KLEUR.v,vol:true}]});
+  await bot("<p>Kijk in de grafiek: de twee punten zijn precies de plekken waar de vraaglijn de assen raakt.</p>");
+}
+async function t3(){
+  await faseKop(2); zetStap(2);
+  await bot("<p>De <b>aanbodlijn</b> laat zien hoeveel verkopers willen verkopen bij elke prijs. Bij de frietkramen op het festival is dat <b>Qa = 2P − 4</b>.</p>");
+  await opgave({vraag:"VOORSPEL: wat doet de aangeboden hoeveelheid als de prijs stijgt?", opties:K("Die daalt","Die stijgt","Die blijft gelijk"), juist:"2",
+    uitleg:"Hoe hoger de prijs, hoe meer verkopers willen verkopen, want het levert meer op. Positief verband: de aanbodlijn loopt omhoog.",
+    stappen:[
+      {vraag:"Bereken Qa als P = 4. (2 × 4 − 4)", juist:4, uitleg:"8 − 4 = 4."},
+      {vraag:"Bereken Qa als P = 8.", juist:12, uitleg:"16 − 4 = 12."},
+      {vraag:"De prijs ging van 4 naar 8. Wat deed Qa?", opties:K("Qa daalde","Qa steeg"), juist:"2", uitleg:"Van 4 naar 12: het aanbod stijgt."}
+    ]});
+  zetGraf({...G_FRIET, lijnen:[lijnA()]});
+  begrip("Aanbodlijn", "Verband tussen de prijs en de aangeboden hoeveelheid. Loopt omhoog: hogere prijs, meer aanbod.");
+  await bot("<p><b>Minimale leveringsbereidheid</b>: de laagste prijs waarvoor aanbieders nog willen leveren. Is de prijs lager, dan bieden ze niets aan (Qa = 0).</p>");
+  await opgave({vraag:"Bereken de minimale leveringsbereidheid bij Qa = 2P − 4.", juist:2, uitleg:"0 = 2P − 4, dus 2P = 4, dus P = €2.",
+    stappen:[
+      {vraag:"Hoeveel is Qa als niemand meer wil leveren?", juist:0, uitleg:"Qa = 0."},
+      {vraag:"0 = 2P − 4. Breng −4 naar links. Hoeveel is 2P?", juist:4, uitleg:"2P = 4."},
+      {vraag:"Hoeveel is P dan?", juist:2, uitleg:"4 : 2 = 2."}
+    ]});
+  begrip("Minimale leveringsbereidheid", "De laagste prijs waarvoor aanbieders nog willen leveren (Qa = 0). Hier begint Qa op de P-as.");
+  zetGraf({...G_FRIET, lijnen:[lijnA()], punten:[{Q:0,P:2,label:"Min. leveringsbereidheid",kleur:KLEUR.a,vol:true}]});
+  await denkstap({vraag:"Waarom wil een frietkraam voor minder dan €2 niets verkopen?", opties:K("Dan zijn de kosten hoger dan wat een bakje oplevert","Dan zijn er te weinig klanten","Dat mag niet van de gemeente"), juist:"1", uitleg:"Onder de €2 maakt de kraam verlies op elk bakje. Dan verkoop je liever niets."});
+  await doorvraag("Leg in je eigen woorden het verschil uit tussen de <i>maximale betalingsbereidheid</i> en de <i>minimale leveringsbereidheid</i>.",
+    "De maximale betalingsbereidheid hoort bij de vragers: de hoogste prijs die zij nog willen betalen. De minimale leveringsbereidheid hoort bij de aanbieders: de laagste prijs waarvoor zij nog willen verkopen.");
+}
+async function t4(){
+  await faseKop(3); zetStap(3);
+  await bot("<p>Nu een paar begrippen over markten en goederen. Bij elke vraag kies je de groep waar het voorbeeld bij hoort.</p><p>Een <b>concrete markt</b> is een echte plek waar kopers en verkopers elkaar ontmoeten. Een <b>abstracte markt</b> is al het aanbod en alle vraag naar een product samen, zonder vaste plek.</p>");
+  await denkstap({vraag:"Een kraam op de Albert Cuypmarkt.", opties:K("Concrete markt","Abstracte markt"), juist:"1", uitleg:"Een echte plek waar je fysiek koopt: concrete markt."});
+  await denkstap({vraag:"De woningmarkt in Nederland.", opties:K("Concrete markt","Abstracte markt"), juist:"2", uitleg:"Alle vraag en aanbod van woningen samen, geen vaste plek: abstracte markt."});
+  begrip("Concrete / abstracte markt", "Concreet: een echte plek (winkel, markt, veiling). Abstract: alle vraag en aanbod samen, zonder plek.");
+  await bot("<p><b>Consumeren</b> is kopen om zelf te gebruiken. <b>Investeren</b> is een bedrijf dat iets koopt om ermee te produceren (een kapitaalgoed).</p>");
+  await denkstap({vraag:"Een gezin doet de wekelijkse boodschappen.", opties:K("Consumeren","Investeren"), juist:"1", uitleg:"Ze gebruiken het zelf: consumeren."});
+  await denkstap({vraag:"Een bakker koopt een nieuwe oven.", opties:K("Consumeren","Investeren"), juist:"2", uitleg:"Met de oven gaat hij brood maken: investeren."});
+  begrip("Consumeren / investeren", "Consumeren: kopen om zelf te gebruiken. Investeren: een bedrijf koopt kapitaalgoederen om mee te produceren.");
+  await bot("<p><b>Primaire goederen</b> heb je nodig om te leven. <b>Luxe goederen</b> zijn fijn, maar niet nodig.</p>");
+  await denkstap({vraag:"Brood.", opties:K("Primair goed","Luxe goed"), juist:"1", uitleg:"Eten heb je nodig om te leven: primair."});
+  await denkstap({vraag:"Een spelcomputer.", opties:K("Primair goed","Luxe goed"), juist:"2", uitleg:"Leuk, maar niet nodig: luxe."});
+  begrip("Primair / luxe goed", "Primair: nodig om te leven. Luxe: niet levensnoodzakelijk.");
+}
+async function t5(){
+  await faseKop(4); zetStap(4);
+  await bot("<p>De <b>stand van een lijn</b> zegt iets over hoe kopers of verkopers reageren op de prijs. Kies bij elke situatie de grafiek die erbij past.</p>");
+  const opt = [["Steile dalende lijn","1",miniGrafiek("steil")],["Vlakke dalende lijn","2",miniGrafiek("vlak")],["Verticale lijn","3",miniGrafiek("verticaal")],["Stijgende lijn","4",miniGrafiek("stijgend")]];
+  await denkstap({vraag:"Vragers van een eerste levensbehoefte, zoals brood of medicijnen. Ook als de prijs stijgt, kopen ze bijna evenveel.", opties:opt, juist:"1", uitleg:"Een prijsverandering verandert de vraag nauwelijks: een steile vraaglijn."});
+  await denkstap({vraag:"Vragers van een luxe product. Als de prijs een beetje stijgt, kopen ze veel minder.", opties:opt, juist:"2", uitleg:"Een kleine prijsverandering geeft een grote verandering in de vraag: een vlakke vraaglijn."});
+  await denkstap({vraag:"Het aanbod van snijbloemen op een veiling. De bloemen moeten vandaag weg, dus de hoeveelheid ligt vast.", opties:opt, juist:"3", uitleg:"Bij elke prijs dezelfde hoeveelheid: een verticale aanbodlijn."});
+  await denkstap({vraag:"Aanbieders brengen een product pas op de markt als ze er een bepaalde minimumprijs voor krijgen.", opties:opt, juist:"4", uitleg:"Een aanbodlijn die pas bij die minimumprijs begint en daarna stijgt."});
+  begrip("Stand van de lijn", "Steil: kopers reageren weinig op de prijs (primair goed). Vlak: kopers reageren sterk (luxe goed). Verticaal: vaste hoeveelheid.");
+  await ctReflectie(["Abstraheren","Patroonherkenning","Logisch redeneren"]);
+  afsluiting(`Je spiekbriefje heeft nu ${S.begrippen.length} begrippen.`);
+}
+
+/* ================= ONDERDEEL 2 · STAPPENPLAN 1: TABEL ================= */
+const PRIJZEN = [2,4,6,8,10,12];
+async function s1a(){
+  await faseKop(0); zetStap(0);
+  await bot(`<p>Op een festival worden bakjes friet verkocht. P is de prijs in euro's en Q is de hoeveelheid in duizenden bakjes.</p><div class="quote">Vraaglijn: Qv = −2P + 24\nAanbodlijn: Qa = 2P − 4</div><p>Om de lijnen te kunnen tekenen, maak je eerst een tabel. Zet de stappen in de goede volgorde.</p>`);
+  const stappen = ["Vul elke prijs in de formule in","Negatieve uitkomst? Schrijf 0","Kies een paar prijzen"];
+  for (let poging = 1; poging <= 3; poging++){
+    const v = await ask({type:"order", items:stappen, uitleg:"Klik de stappen aan in de volgorde waarin je ze uitvoert."});
+    if (v.join("|") === "Kies een paar prijzen|Vul elke prijs in de formule in|Negatieve uitkomst? Schrijf 0"){ log("Volgorde stappenplan 1", v.join(" → "), poging === 1); await bot("<p>Goed. Eerst prijzen kiezen, dan invullen, dan controleren. Zo'n vaste volgorde heet een <b>algoritme</b>.</p>", "goed"); return; }
+    if (poging === 1) await bot("<p>Denkvraag: wat moet je hebben voordat je iets in een formule kunt invullen?</p>", "tip");
+    else if (poging === 2) await bot("<p>Denkvraag: wanneer weet je of er een negatief getal uitkomt: voor of na het invullen?</p>", "tip");
+    else { log("Volgorde stappenplan 1 (uitgelegd)", v.join(" → "), false); await bot("<p>De volgorde is: kies een paar prijzen → vul elke prijs in de formule in → negatieve uitkomst? Schrijf 0.</p>", "tip"); }
+  }
+}
+async function s1b(){
+  await faseKop(1); zetStap(1);
+  await bot("<p>We kiezen de prijzen 2, 4, 6, 8, 10 en 12. Vul de rij voor <b>Qv = −2P + 24</b> in.</p><p class=\"hint\">Voorbeeld: bij P = 4 krijg je −2 × 4 + 24 = 16.</p>");
+  await tabelOpgave("Qv", QV, PRIJZEN);
+}
+async function s1c(){
+  await faseKop(2); zetStap(2);
+  await bot("<p>Nu de rij voor <b>Qa = 2P − 4</b>. De rij van Qv staat er al.</p>");
+  await tabelOpgave("Qa", QA, PRIJZEN, [{naam:"Qv", gegeven:PRIJZEN.map(p => Qvan(QV,p))}]);
+  zetStap(3);
+  await bot("<p>Nog één prijs: wat is <b>Qa bij P = 1</b>?</p>");
+  for (let poging = 1; poging <= 2; poging++){
+    const a = await ask({type:"text", placeholder:"Typ je antwoord", inputmode:"decimal"});
+    const g = leesGetal(a);
+    if (g === 0){ log("Qa bij P = 1", a, poging === 1); await bot("<p>Juist. 2 × 1 − 4 = −2, maar minder dan niks kan niet. Dus Qa = 0: bij €1 wil geen enkele kraam friet verkopen.</p>", "goed"); break; }
+    if (g === -2 && poging === 1){ await bot("<p>Je hebt goed gerekend: 2 × 1 − 4 = −2. Maar kan een kraam −2.000 bakjes verkopen? Kijk naar de laatste stap van het stappenplan.</p>", "tip"); continue; }
+    if (poging === 1){ await bot("<p>Reken eerst 2 × 1 − 4 uit. Wat doe je als er een negatief getal uitkomt?</p>", "tip"); continue; }
+    log("Qa bij P = 1 (uitgelegd)", a, false);
+    await bot("<p>2 × 1 − 4 = −2. Minder dan niks kan niet, dus je schrijft 0.</p>", "tip");
+  }
+}
+async function s1d(){
+  await faseKop(3); zetStap(4);
+  await bot("<p><b>Snelle truc.</b> Om een rechte lijn te tekenen heb je maar twee punten nodig. Voor Qv zijn dat de punten waar de lijn de assen raakt. Die ken je al uit de theorie: de <b>maximale vraag</b> en de <b>maximale betalingsbereidheid</b>.</p>");
+  await denkstap({vraag:"Qv = −2P + 24. Hoeveel is de maximale vraag? (P = 0)", juist:24, uitleg:"−2 × 0 + 24 = 24, dus 24.000 bakjes."});
+  await denkstap({vraag:"Hoeveel is de maximale betalingsbereidheid? (Qv = 0)", juist:12, uitleg:"0 = −2P + 24, dus 2P = 24, dus P = €12."});
+  zetGraf({...G_FRIET, punten:[{Q:24,P:0,label:"(24; 0)",kleur:KLEUR.v,vol:true},{Q:0,P:12,label:"(0; 12)",kleur:KLEUR.v,vol:true}]});
+  await bot("<p>Werkt de truc ook bij andere formules? Probeer het bij <b>Qv = −10P + 300</b> en <b>Qa = 10P − 200</b>.</p>");
+  await denkstap({vraag:"Qv = −10P + 300. Wat is de maximale vraag?", juist:300, uitleg:"Bij P = 0 is Qv = 300."});
+  await denkstap({vraag:"Wat is de maximale betalingsbereidheid?", juist:30, uitleg:"0 = −10P + 300, dus P = 30."});
+  await denkstap({vraag:"Qa = 10P − 200. Wat is de minimale leveringsbereidheid?", juist:20, uitleg:"0 = 10P − 200, dus P = 20."});
+  await doorvraag("Waarom heb je voor de aanbodlijn naast de minimale leveringsbereidheid nog een tweede punt nodig, en hoe vind je dat?",
+    "De aanbodlijn raakt maar één as (de P-as). Voor een tweede punt kies je zelf een prijs, bijvoorbeeld P = 30, en reken je Qa uit: 10 × 30 − 200 = 100.");
+  afsluiting("Je kunt nu met een vast stappenplan een tabel maken.");
+}
+
+/* ================= ONDERDEEL 3 · STAPPENPLAN 2: TEKENEN ================= */
+async function s2a(){
+  await faseKop(0); zetStap(0);
+  await bot("<p>Voor je gaat tekenen, zet je de assen klaar.</p>");
+  await denkstap({vraag:"Wat zet je op de verticale as?", opties:K("De prijs (P)","De hoeveelheid (Q)"), juist:"1", uitleg:"In economie staat de prijs altijd verticaal en de hoeveelheid horizontaal."});
+  await denkstap({vraag:"Welke eenheid zet je bij de Q-as?", opties:K("Q × 1.000","P in €","Bakjes per euro"), juist:"1", uitleg:"Q is in duizenden bakjes, dus: Q × 1.000."});
+  zetStap(1);
+  await denkstap({vraag:"De grootste Q in de tabel is 24 (bij P = 0) en de grootste P is 12. Welke schaal is handig voor de Q-as?", opties:K("Stappen van 2, tot 24","Stappen van 10, tot 100","Stappen van 1, tot 10"), juist:"1", uitleg:"Tot 24 in gelijke stappen van 2: alles past en je kunt nauwkeurig tekenen."});
+  zetGraf({...G_FRIET});
+}
+async function s2b(){
+  await faseKop(1); zetStap(2);
+  await bot("<p>Teken nu <b>Qv = −2P + 24</b>. Tik in de grafiek minstens twee punten aan die op Qv liggen. Gebruik je tabel: bij P = 4 hoort Qv = 16, dus het punt (Q = 16; P = 4).</p>");
+  await plotOpgave(QV, "Qv", {...G_FRIET}, KLEUR.v);
+  zetGraf({...G_FRIET, lijnen:[lijnV()]});
+  await denkstap({vraag:"Kijk naar de lijn. Welke kant loopt hij op?", opties:K("Naar beneden","Naar boven"), juist:"1", uitleg:"Naar beneden: hoe hoger de prijs, hoe minder mensen kopen."});
+}
+async function s2c(){
+  await faseKop(2); zetStap(3);
+  await bot("<p>Nu <b>Qa = 2P − 4</b>. Tik minstens twee punten aan die op Qa liggen. De vraaglijn staat er lichter achter.</p>");
+  await plotOpgave(QA, "Qa", {...G_FRIET, lijnen:[lijnV({vaag:true, naam:""})]}, KLEUR.a);
+  zetGraf({...G_FRIET, lijnen:[lijnV(), lijnA()]});
+  zetStap(4);
+  await denkstap({vraag:"Je hebt twee lijnen. Wat moet je er nog bij zetten?", opties:K("De namen Qv en Qa","De formules van P","Niets"), juist:"1", uitleg:"Zet altijd de namen Qv en Qa bij de lijnen, anders weet niemand welke lijn wat is."});
+}
+async function s2d(){
+  await faseKop(3);
+  const fout = econSVG({Qmax:14, Pmax:24, Qstap:2, Pstap:4, Qlabel:"P in €", Plabel:"Q × 1.000", lijnen:[{a:-0.5, b:12, naam:"Qv", kleur:KLEUR.v}]}, {W:300, H:230, aria:"Grafiek van een leerling met fout"}).svg;
+  await bot(`<p><b>Spoor de fout op.</b> Een leerling tekende Qv = −2P + 24 zo:</p><div class="grafiek klein">${fout}</div>`);
+  await denkstap({vraag:"Wat is er fout aan deze grafiek?", opties:K("De assen zijn omgewisseld: P staat horizontaal","De lijn moet omhoog lopen","Er is niets fout"), juist:"1", uitleg:"P hoort verticaal en Q horizontaal. Nu staan ze andersom, dus kun je de grafiek niet vergelijken met die van anderen."});
+  await doorvraag("Leg uit waarom Qv naar beneden loopt en Qa omhoog.", "Bij een hogere prijs willen kopers minder kopen, dus Qv daalt. Verkopers willen bij een hogere prijs juist meer verkopen, want het levert meer op, dus Qa stijgt.");
+  afsluiting("Je hebt Qv en Qa zelf getekend.");
+}
+
+/* ================= ONDERDEEL 4 · STAPPENPLAN 3: EVENWICHT ================= */
+async function s3a(){
+  await faseKop(0); zetStap(0);
+  zetGraf({...G_FRIET, lijnen:[lijnV(), lijnA()]});
+  await bot("<p>Het <b>evenwicht</b> (E) is het punt waar Qv en Qa elkaar snijden. Daar willen kopers precies evenveel kopen als verkopers willen verkopen.</p><p>Tik het snijpunt aan.</p>");
+  for (let poging = 1; poging <= 3; poging++){
+    const pts = await ask({type:"plot", grafiek:{...G_FRIET, lijnen:[lijnV(), lijnA()]}, min:1, max:1, uitleg:"Tik het punt aan waar de twee lijnen elkaar snijden."});
+    const p = pts[0];
+    if (p.Q === 10 && p.P === 7){ log("Evenwicht aangetikt", "(10;7)", poging === 1); await bot("<p>Precies. Daar snijden de lijnen.</p>", "goed"); break; }
+    if (poging < 3) await bot(`<p>Het punt (Q = ${fmt0(p.Q)}; P = ${fmt0(p.P)}) ligt niet op allebei de lijnen. Zoek de plek waar de blauwe en de oranje lijn elkaar raken.</p>`, "tip");
+    else { log("Evenwicht aangetikt (uitgelegd)", `(${p.Q};${p.P})`, false); await bot("<p>Het snijpunt ligt bij Q = 10 en P = 7.</p>", "tip"); }
+  }
+  zetStap(1);
+  zetGraf({...G_FRIET, lijnen:[lijnV(), lijnA()], E:{Q:10, P:7, label:"E"}});
+  await denkstap({vraag:"Trek vanuit E een stippellijn naar de P-as. Wat is de evenwichtsprijs in euro?", juist:7, uitleg:"De evenwichtsprijs is €7."});
+  zetStap(2);
+  await denkstap({vraag:"En naar de Q-as: hoeveel bakjes worden er verhandeld? (dus niet in duizenden)", juist:10000, uitleg:"Q = 10, en Q is in duizenden: 10.000 bakjes."});
+}
+async function s3b(){
+  await faseKop(1); zetStap(3);
+  await bot("<p>Aflezen is soms onnauwkeurig. Met een <b>berekening</b> weet je het zeker. Volg het stappenplan.</p>");
+  await denkstap({vraag:"Wat geldt er in evenwicht?", opties:K("Qv = Qa","Qv = 0","P = Q"), juist:"1", uitleg:"In evenwicht is de vraag gelijk aan het aanbod: Qv = Qa."});
+  await denkstap({vraag:"Vul de formules in. Welke vergelijking krijg je?", opties:K("−2P + 24 = 2P − 4","−2P + 24 = 0","2P − 4 = 24"), juist:"1", uitleg:"−2P + 24 = 2P − 4."});
+  await denkstap({vraag:"Zet alle P's links. Hoeveel is −2P − 2P? (typ alleen het getal voor P)", juist:-4, uitleg:"−2P − 2P = −4P."});
+  await denkstap({vraag:"Zet alle getallen rechts. Hoeveel is −4 − 24?", juist:-28, uitleg:"−4 − 24 = −28. Dus −4P = −28."});
+  await denkstap({vraag:"−4P = −28. Hoeveel is P?", juist:7, uitleg:"−28 : −4 = 7. Min gedeeld door min is plus."});
+  await denkstap({vraag:"Vul P = 7 in bij Qa = 2P − 4. Hoeveel is Q?", juist:10, uitleg:"2 × 7 − 4 = 10."});
+  await denkstap({vraag:"Controleer met de andere formule: Qv = −2 × 7 + 24 = ?", juist:10, uitleg:"−14 + 24 = 10. Klopt! Allebei 10."});
+  await bot("<p>De evenwichtsprijs is <b>€7</b> en de evenwichtshoeveelheid is <b>10.000 bakjes</b>. De berekening geeft hetzelfde als de grafiek.</p>", "goed");
+}
+async function s3c(){
+  await faseKop(2); zetStap(4);
+  await bot("<p>Wat gebeurt er als de prijs <b>niet</b> in evenwicht is? Stel dat de frietkramen <b>€9</b> vragen.</p>");
+  zetGraf({...G_FRIET, lijnen:[lijnV(), lijnA()], E:{Q:10, P:7, label:"E"}, punten:[{Q:6,P:9,kleur:KLEUR.v,vol:true},{Q:14,P:9,kleur:KLEUR.a,vol:true}]});
+  await denkstap({vraag:"Hoeveel is Qa bij P = 9?", juist:14, uitleg:"2 × 9 − 4 = 14."});
+  await denkstap({vraag:"Hoeveel is Qv bij P = 9?", juist:6, uitleg:"−18 + 24 = 6."});
+  await denkstap({vraag:"Er wordt meer aangeboden dan gevraagd. Hoe heet dat?", opties:K("Aanbodoverschot","Vraagoverschot"), juist:"1", uitleg:"Er blijft friet over: een aanbodoverschot."});
+  await denkstap({vraag:"Hoeveel bakjes blijven er over?", juist:8000, uitleg:"14 − 6 = 8, dus 8.000 bakjes."});
+  await denkstap({vraag:"Wat doen de kramen dan met hun prijs?", opties:K("Ze verlagen de prijs","Ze verhogen de prijs"), juist:"1", uitleg:"Ze willen van hun friet af, dus de prijs gaat dalen, richting €7."});
+  await bot("<p>En als de prijs te laag is, bijvoorbeeld <b>€5</b>?</p>");
+  zetGraf({...G_FRIET, lijnen:[lijnV(), lijnA()], E:{Q:10, P:7, label:"E"}, punten:[{Q:14,P:5,kleur:KLEUR.v,vol:true},{Q:6,P:5,kleur:KLEUR.a,vol:true}]});
+  await denkstap({vraag:"Bij P = 5 is Qv = 14 en Qa = 6. Wat is er dan?", opties:K("Aanbodoverschot","Vraagoverschot"), juist:"2", uitleg:"Er willen meer mensen friet dan er is: een vraagoverschot van 8.000 bakjes."});
+  await denkstap({vraag:"Wat gebeurt er met de prijs?", opties:K("Die daalt","Die stijgt"), juist:"2", uitleg:"Er is te weinig friet, dus de prijs gaat stijgen, richting €7."});
+  await bot("<p>Zo komt de markt vanzelf bij het evenwicht uit.</p>", "goed");
+}
+async function s3d(){
+  await faseKop(3);
+  await bot("<p><b>Zelf doen.</b> Werkt het stappenplan ook bij andere formules? Een andere markt heeft:</p><div class=\"quote\">Qv = −10P + 300\nQa = 10P − 200</div>");
+  const G2 = {Qmax:300, Pmax:35, Qstap:25, Pstap:5, Qlabel:"Q", Plabel:"P in €", Qlabelstap:50};
+  zetGraf({...G2, lijnen:[{a:-10,b:300,naam:"Qv",kleur:KLEUR.v,formule:"Qv = −10P + 300"},{a:10,b:-200,naam:"Qa",kleur:KLEUR.a,formule:"Qa = 10P − 200"}]});
+  await opgave({vraag:"Bereken de evenwichtsprijs.", juist:25, uitleg:"−10P + 300 = 10P − 200, dus −20P = −500, dus P = 25.",
+    stappen:[
+      {vraag:"Stel gelijk en zet de P's links: −10P − 10P = ? (alleen het getal)", juist:-20, uitleg:"−20P."},
+      {vraag:"Zet de getallen rechts: −200 − 300 = ?", juist:-500, uitleg:"−500. Dus −20P = −500."},
+      {vraag:"Hoeveel is P?", juist:25, uitleg:"−500 : −20 = 25."}
+    ]});
+  await opgave({vraag:"Bereken de evenwichtshoeveelheid.", juist:50, uitleg:"Qa = 10 × 25 − 200 = 50. Controle: Qv = −250 + 300 = 50.",
+    stappen:[{vraag:"Vul P = 25 in bij Qa = 10P − 200.", juist:50, uitleg:"250 − 200 = 50."}]});
+  zetGraf({...G2, lijnen:[{a:-10,b:300,naam:"Qv",kleur:KLEUR.v,formule:"Qv = −10P + 300"},{a:10,b:-200,naam:"Qa",kleur:KLEUR.a,formule:"Qa = 10P − 200"}], E:{Q:50,P:25,label:"E"}});
+  await doorvraag("Je hebt hetzelfde stappenplan nu bij twee markten gebruikt. Waarom werkt het bij allebei?",
+    "Het evenwicht is altijd het punt waar Qv = Qa. Bij elke markt stel je de twee formules gelijk, los je P op en vul je P weer in. Alleen de getallen zijn anders.");
+  afsluiting("Je kunt het evenwicht nu aflezen én berekenen.");
+}
+
+/* ================= ONDERDEEL 5 · STAPPENPLAN 4: VERSCHUIVINGEN ================= */
+const VK = K("Qv naar rechts","Qv naar links","Qa naar rechts","Qa naar links");
+async function s4a(){
+  await faseKop(0); zetStap(0);
+  await bot("<p>Verandert de <b>prijs van het product zelf</b>? Dan <b>beweeg</b> je over de lijn. Verandert er <b>iets anders</b>? Dan <b>verschuift</b> de hele lijn.</p>");
+  await denkstap({vraag:"De prijs van friet gaat van €7 naar €8.", opties:K("Bewegen over de lijn","De lijn verschuift"), juist:"1", uitleg:"Het is de prijs van friet zelf: je beweegt over de lijn."});
+  await denkstap({vraag:"Het wordt een warme dag en er komen veel meer bezoekers.", opties:K("Bewegen over de lijn","De lijn verschuift"), juist:"2", uitleg:"Er verandert iets anders dan de prijs: de lijn verschuift."});
+  await denkstap({vraag:"Aardappels worden duurder.", opties:K("Bewegen over de lijn","De lijn verschuift"), juist:"2", uitleg:"De kosten veranderen, niet de prijs van friet: de lijn verschuift."});
+}
+async function s4b(){
+  await faseKop(1); zetStap(1);
+  await bot("<p>Welke lijn verschuift, en naar welke kant? Onthoud: <b>rechts = meer, links = minder</b>.</p>");
+  for (const [v,j,u] of [
+    ["De bezoekers hebben een hoger inkomen.","1","Meer geld, meer vraag: Qv naar rechts."],
+    ["Friet raakt uit de mode.","2","Minder populair, minder vraag: Qv naar links."],
+    ["De kramen krijgen betere frituurpannen en kunnen goedkoper bakken.","3","Lagere kosten, meer aanbod: Qa naar rechts."],
+    ["De lonen van het personeel stijgen.","4","Hogere kosten, minder aanbod: Qa naar links."],
+    ["Hamburgers (een vervangend product) worden duurder.","1","Mensen stappen over op friet: meer vraag, Qv naar rechts."]
+  ]) await denkstap({vraag:v, opties:VK, juist:j, uitleg:u});
+}
+async function s4c(){
+  await faseKop(2); zetStap(1);
+  await bot("<p><b>Voorbeeld A.</b> Het is een warme dag en er komen veel meer bezoekers. De nieuwe vraaglijn wordt <b>Qv' = −2P + 32</b>.</p>");
+  zetGraf({...G_FRIET, lijnen:[lijnV(), {a:-2,b:32,naam:"Qv'",kleur:KLEUR.v2,stippel:true,formule:"Qv' = −2P + 32"}, lijnA()], E:{Q:10,P:7,label:"E1"}});
+  await denkstap({vraag:"Welke lijn verandert, en naar welke kant?", opties:VK, juist:"1", uitleg:"Meer vraag: Qv schuift naar rechts. Kijk in de grafiek naar de groene stippellijn."});
+  zetStap(4);
+  await opgave({vraag:"Bereken de nieuwe evenwichtsprijs (E2).", juist:9, uitleg:"−2P + 32 = 2P − 4, dus −4P = −36, dus P = 9.",
+    stappen:[
+      {vraag:"Stel Qv' = Qa. Zet de P's links: −2P − 2P = ? (alleen het getal)", juist:-4, uitleg:"−4P."},
+      {vraag:"Zet de getallen rechts: −4 − 32 = ?", juist:-36, uitleg:"−36. Dus −4P = −36."},
+      {vraag:"Hoeveel is P?", juist:9, uitleg:"−36 : −4 = 9."}
+    ]});
+  await denkstap({vraag:"Vul P = 9 in bij Qa = 2P − 4. Hoeveel is Q?", juist:14, uitleg:"18 − 4 = 14."});
+  zetGraf({...G_FRIET, lijnen:[lijnV({vaag:true}), {a:-2,b:32,naam:"Qv'",kleur:KLEUR.v2,stippel:true,formule:"Qv' = −2P + 32"}, lijnA()], E:{Q:14,P:9,label:"E2"}, punten:[{Q:10,P:7,label:"E1"}]});
+  zetStap(5);
+  await denkstap({vraag:"Vergelijk E2 met E1. Wat gebeurt er?", opties:K("Prijs stijgt, hoeveelheid stijgt","Prijs stijgt, hoeveelheid daalt","Prijs daalt, hoeveelheid stijgt"), juist:"1", uitleg:"De prijs gaat van €7 naar €9 en de hoeveelheid van 10.000 naar 14.000."});
+}
+async function s4d(){
+  await faseKop(3); zetStap(1);
+  await bot("<p><b>Voorbeeld B.</b> Aardappels worden duurder. De kramen krijgen hogere kosten en willen bij elke prijs minder verkopen. De nieuwe aanbodlijn wordt <b>Qa' = 2P − 8</b>.</p>");
+  zetGraf({...G_FRIET, lijnen:[lijnV(), lijnA(), {a:2,b:-8,naam:"Qa'",kleur:KLEUR.a2,stippel:true,formule:"Qa' = 2P − 8"}], E:{Q:10,P:7,label:"E1"}});
+  await denkstap({vraag:"Welke lijn verandert, en naar welke kant?", opties:VK, juist:"4", uitleg:"Hogere kosten, minder aanbod: Qa schuift naar links."});
+  await denkstap({vraag:"Kijk in de grafiek. De nieuwe lijn Qa' lijkt hoger te liggen. Betekent dat meer of minder aanbod?", opties:K("Minder aanbod","Meer aanbod"), juist:"1", uitleg:"Let op: het lijkt 'omhoog', maar bij elke prijs wordt er minder aangeboden. Links = minder."});
+  zetStap(4);
+  await opgave({vraag:"Bereken de nieuwe evenwichtsprijs (E2).", juist:8, uitleg:"−2P + 24 = 2P − 8, dus −4P = −32, dus P = 8.",
+    stappen:[
+      {vraag:"Stel Qv = Qa'. Zet de P's links: −2P − 2P = ? (alleen het getal)", juist:-4, uitleg:"−4P."},
+      {vraag:"Zet de getallen rechts: −8 − 24 = ?", juist:-32, uitleg:"−32. Dus −4P = −32."},
+      {vraag:"Hoeveel is P?", juist:8, uitleg:"−32 : −4 = 8."}
+    ]});
+  await denkstap({vraag:"Vul P = 8 in bij Qa' = 2P − 8. Hoeveel is Q?", juist:8, uitleg:"16 − 8 = 8."});
+  zetGraf({...G_FRIET, lijnen:[lijnV(), lijnA({vaag:true}), {a:2,b:-8,naam:"Qa'",kleur:KLEUR.a2,stippel:true,formule:"Qa' = 2P − 8"}], E:{Q:8,P:8,label:"E2"}, punten:[{Q:10,P:7,label:"E1"}]});
+  zetStap(5);
+  await denkstap({vraag:"Vergelijk E2 met E1. Wat gebeurt er?", opties:K("Prijs stijgt, hoeveelheid stijgt","Prijs stijgt, hoeveelheid daalt","Prijs daalt, hoeveelheid daalt"), juist:"2", uitleg:"De prijs gaat van €7 naar €8 en de hoeveelheid van 10.000 naar 8.000."});
+}
+async function s4e(){
+  await faseKop(4);
+  await bot("<p>Maak de <b>samenvatting</b> af. Zie je een patroon?</p>");
+  const opts = K("Prijs stijgt, hoeveelheid stijgt","Prijs daalt, hoeveelheid daalt","Prijs daalt, hoeveelheid stijgt","Prijs stijgt, hoeveelheid daalt");
+  await denkstap({vraag:"De vraag stijgt (Qv naar rechts).", opties:opts, juist:"1", uitleg:"Prijs stijgt, hoeveelheid stijgt (voorbeeld A)."});
+  await denkstap({vraag:"De vraag daalt (Qv naar links).", opties:opts, juist:"2", uitleg:"Precies andersom: prijs daalt, hoeveelheid daalt."});
+  await denkstap({vraag:"Het aanbod stijgt (Qa naar rechts).", opties:opts, juist:"3", uitleg:"Meer aanbod: de prijs daalt en er wordt meer verkocht."});
+  await denkstap({vraag:"Het aanbod daalt (Qa naar links).", opties:opts, juist:"4", uitleg:"Prijs stijgt, hoeveelheid daalt (voorbeeld B)."});
+  await bot(`<div class="tabelwrap"><table class="samenvat"><tr><th>Verandering</th><th>Prijs</th><th>Hoeveelheid</th></tr><tr><td>Vraag stijgt (Qv naar rechts)</td><td>stijgt</td><td>stijgt</td></tr><tr><td>Vraag daalt (Qv naar links)</td><td>daalt</td><td>daalt</td></tr><tr><td>Aanbod stijgt (Qa naar rechts)</td><td>daalt</td><td>stijgt</td></tr><tr><td>Aanbod daalt (Qa naar links)</td><td>stijgt</td><td>daalt</td></tr></table></div>`);
+  await doorvraag("Welk patroon zie je? Bij welke verschuivingen bewegen prijs en hoeveelheid dezelfde kant op, en bij welke juist tegengesteld?",
+    "Als de vraag verschuift, gaan prijs en hoeveelheid dezelfde kant op. Als het aanbod verschuift, gaan ze tegengesteld: de een stijgt, de ander daalt.");
+  await ctReflectie(["Algoritmisch denken","Patroonherkenning","Logisch redeneren","Generaliseren"]);
+  afsluiting("Je kunt nu verschuivingen van vraag en aanbod uitleggen en uitrekenen.");
+}
+
+function verslagMarkt(){
+  const regels = [`Marktlab – ${L.titel} – ${S.naam}`, `Zelfstandig goed: ${S.zelf} van ${S.stappen} stappen`, ""];
+  if (S.begrippen.length){ regels.push("Begrippen:"); S.begrippen.forEach(([t,u]) => regels.push(`- ${t}: ${u}`)); regels.push(""); }
+  return verslagStappen(regels);
+}
+
+/* ================= DE ONDERDELEN ================= */
+const LESSEN = {
+  theorie: {key:"theorie", titel:"Theorie", kop:"Vraag en aanbod: de begrippen", nr:"1",
+    omschrijving:"Vragers en aanbieders, de vraaglijn en de aanbodlijn, maximale vraag, maximale betalingsbereidheid, minimale leveringsbereidheid, markten en goederen.",
+    fasen:[{naam:"Vragers en aanbieders", ct:"Abstraheren"},{naam:"De vraaglijn", ct:"Logisch redeneren"},{naam:"De aanbodlijn", ct:"Logisch redeneren"},{naam:"Markten en goederen", ct:"Abstraheren"},{naam:"De stand van de lijn", ct:"Patroonherkenning"}],
+    fns:[t1,t2,t3,t4,t5], stappenKop:"Overzicht", stappenTitel:"Wat je in dit onderdeel leert",
+    stappen:["Vragers en aanbieders, goederen en diensten","De vraaglijn: maximale vraag en maximale betalingsbereidheid","De aanbodlijn: minimale leveringsbereidheid","Markten, consumeren en investeren, soorten goederen","De stand van de lijn"]},
+  tabel: {key:"tabel", titel:"Stappenplan 1", kop:"Maak een tabel", nr:"2",
+    omschrijving:"Reken met de formules van Qv en Qa uit hoeveel er gevraagd en aangeboden wordt bij verschillende prijzen.",
+    fasen:[{naam:"Het stappenplan", ct:"Algoritmisch denken"},{naam:"De rij van Qv", ct:"Algoritmisch denken"},{naam:"De rij van Qa", ct:"Debuggen"},{naam:"De snelle truc", ct:"Generaliseren"}],
+    fns:[s1a,s1b,s1c,s1d], stappenKop:"Stappenplan 1", stappenTitel:"Maak een tabel",
+    stappen:["Kies een paar prijzen, bijvoorbeeld 2, 4, 6, 8, 10 en 12.","Vul elke prijs in de formule van Qv in.","Doe hetzelfde voor Qa.","Negatieve hoeveelheid? Schrijf 0, want minder dan niks kan niet.","Snelle truc: voor een rechte lijn zijn twee punten genoeg."]},
+  tekenen: {key:"tekenen", titel:"Stappenplan 2", kop:"Teken de lijnen", nr:"3",
+    omschrijving:"Zet de assen goed, kies een schaal en teken Qv en Qa door zelf punten in de grafiek aan te tikken.",
+    fasen:[{naam:"Assen en schaal", ct:"Abstraheren"},{naam:"Qv tekenen", ct:"Algoritmisch denken"},{naam:"Qa tekenen", ct:"Algoritmisch denken"},{naam:"Spoor de fout op", ct:"Debuggen"}],
+    fns:[s2a,s2b,s2c,s2d], stappenKop:"Stappenplan 2", stappenTitel:"Teken de lijnen",
+    stappen:["Assen: P verticaal, Q horizontaal, met de eenheden erbij.","Schaal: verdeel de assen in gelijke stappen.","Qv tekenen: zet de punten uit de tabel en trek er een rechte lijn door.","Qa tekenen: doe hetzelfde.","Zet de namen Qv en Qa bij de lijnen."]},
+  evenwicht: {key:"evenwicht", titel:"Stappenplan 3", kop:"Evenwichtsprijs en -hoeveelheid", nr:"4",
+    omschrijving:"Lees het evenwicht af in de grafiek, bereken het met Qv = Qa en ontdek wat er gebeurt als de prijs te hoog of te laag is.",
+    fasen:[{naam:"Aflezen in de grafiek", ct:"Patroonherkenning"},{naam:"Berekenen", ct:"Algoritmisch denken"},{naam:"Niet in evenwicht", ct:"Logisch redeneren"},{naam:"Zelf doen", ct:"Generaliseren"}],
+    fns:[s3a,s3b,s3c,s3d], stappenKop:"Stappenplan 3", stappenTitel:"Evenwicht vinden",
+    stappen:["Zoek het snijpunt van Qv en Qa: het evenwicht E.","Stippellijn naar de P-as: de evenwichtsprijs.","Stippellijn naar de Q-as: de evenwichtshoeveelheid.","Berekenen: Qv = Qa, los P op, vul P in en controleer.","Prijs niet in evenwicht: aanbodoverschot of vraagoverschot."]},
+  verschuiving: {key:"verschuiving", titel:"Stappenplan 4", kop:"Verschuivingen", nr:"5",
+    omschrijving:"Bewegen of verschuiven? Ontdek welke lijn verschuift bij warm weer of duurdere aardappels, en reken het nieuwe evenwicht uit.",
+    fasen:[{naam:"Bewegen of verschuiven?", ct:"Abstraheren"},{naam:"Welke lijn, welke kant?", ct:"Logisch redeneren"},{naam:"Voorbeeld A: vraag stijgt", ct:"Algoritmisch denken"},{naam:"Voorbeeld B: aanbod daalt", ct:"Debuggen"},{naam:"Samenvatting", ct:"Patroonherkenning"}],
+    fns:[s4a,s4b,s4c,s4d,s4e], stappenKop:"Stappenplan 4", stappenTitel:"Bij een verschuiving",
+    stappen:["Bewegen of verschuiven? Alleen de eigen prijs = bewegen.","Welke lijn verandert: Qv of Qa?","Meer (naar rechts) of minder (naar links)?","Teken de nieuwe lijn: Qv' of Qa'.","Zoek het nieuwe snijpunt E2.","Vergelijk E2 met E1: wat doen prijs en hoeveelheid?"]}
+};
+Object.values(LESSEN).forEach(l => { l.nieuw = NIEUW; l.paneel = paneelMarkt; l.verslag = verslagMarkt;
+  l.welkom = `In dit onderdeel werk je aan <b>${esc(l.kop.toLowerCase())}</b>. Weet je iets niet? Kies <i>Help me in kleine stappen</i>, dan knippen we het op in kleinere stukjes.`; });
+
+/* ================= Schermen ================= */
+function toonThuis(){
+  RUN = {}; L = null;
+  document.body.classList.add("thuis"); document.body.classList.remove("inles");
+  $("kopTitel").textContent = APP_NAAM;
+  $("kopSub").textContent = "Vraag, aanbod en marktevenwicht in vijf onderdelen. Begin met de theorie en werk daarna de vier stappenplannen door.";
+  $("lessen").innerHTML = Object.values(LESSEN).map(les => {
+    const d = laad(les.key);
+    const status = !d ? "Nog niet gestart" : d.S.klaar ? "Afgerond" : `Bezig · stap ${d.S.fase + 1} van ${les.fasen.length}`;
+    const knop = !d ? "Start" : d.S.klaar ? "Bekijk je verslag" : "Ga verder";
+    return `<article class="lesKaart">
+      <div class="lesKop"><span class="eyebrow">Onderdeel ${les.nr} · ${esc(les.titel)}</span><span class="status ${d ? (d.S.klaar ? "af" : "bezig") : "nieuw"}">${status}</span></div>
+      <h2>${esc(les.kop)}</h2>
+      <p>${esc(les.omschrijving)}</p>
+      <ol class="mini">${les.fasen.map(f => `<li><span>${esc(f.naam)}</span><em>${esc(f.ct)}</em></li>`).join("")}</ol>
+      <a class="btn primary" href="#${les.key}">${knop}</a>
+    </article>`;
+  }).join("");
+}
+function openLes(key){
+  const les = LESSEN[key]; if (!les) return toonThuis();
+  RUN = {}; L = les;
+  document.body.classList.remove("thuis"); document.body.classList.add("inles");
+  $("kopTitel").textContent = `${les.titel}: ${les.kop}`;
+  $("kopSub").textContent = les.omschrijving;
+  $("copyFallback").hidden = true;
+  msgs.innerHTML = ""; invoer.innerHTML = "";
+  resetKnop();
+  const d = laad(key);
+  if (d) hervat(d); else begin();
+  window.scrollTo(0, 0);
+}
+async function start(vanaf){
+  for (let i = vanaf; i < L.fns.length; i++){
+    S.fase = i;
+    faseStart = {S: JSON.parse(JSON.stringify(S)), len: transcript.length};
+    bewaar();
+    await L.fns[i]();
+  }
+}
+async function begin(){
+  const mijn = RUN;
+  transcript = []; S = L.nieuw(); faseStart = null;
+  toonBonnen(); toonPrompt();
+  const bekend = naamOpgeslagen();
+  await bot(`<p>Welkom bij het <b>${APP_NAAM}</b>. ${L.welkom}</p>${bekend ? "" : "<p>Hoe heet je?</p>"}`);
+  if (mijn !== RUN) return;
+  if (bekend){ S.naam = bekend; await bot(`<p>Fijn dat je er weer bent, ${esc(bekend)}. We beginnen.</p>`); }
+  else { S.naam = await ask({type:"text", placeholder:"Je naam"}); naamOnthouden(S.naam); await bot(`<p>Fijn, ${esc(S.naam)}. We beginnen.</p>`); }
+  await start(0);
+}
+function hervat(d){
+  if (d.S.klaar || !d.faseStart){ S = d.S; transcript = d.transcript || []; }
+  else { S = d.faseStart.S; transcript = (d.transcript || []).slice(0, d.faseStart.len); }
+  faseStart = d.faseStart || null;
+  msgs.innerHTML = "";
+  transcript.forEach(t => { const el = voegToe(t.cls, t.html, false); koppelVerslag(el); });
+  toonBonnen(); toonPrompt();
+  if (S.klaar) return;
+  voegToe("bot", `<p>Welkom terug, ${esc(S.naam)}. Je gaat verder bij <b>stap ${S.fase + 1}</b>.</p>`, false);
+  start(S.fase);
+}
+function resetKnop(){
+  const z = $("resetZone");
+  z.innerHTML = '<button class="btn small" id="resetBtn" type="button">Opnieuw beginnen</button>';
+  $("resetBtn").onclick = () => {
+    z.innerHTML = `<span class="hint">Alles van dit onderdeel wissen?</span><button class="btn small primary" type="button" id="jaWis">Ja, wis</button><button class="btn small" type="button" id="neeWis">Annuleer</button>`;
+    $("neeWis").onclick = resetKnop;
+    $("jaWis").onclick = () => { const k = L.key; wis(k); openLes(k); };
+  };
+}
+function route(){
+  const h = location.hash.replace("#","");
+  if (LESSEN[h]) openLes(h); else toonThuis();
+}
+window.addEventListener("hashchange", route);
+route();
+
+})();
+</script>
+<script>
+/* Installeerbare app (PWA) */
+(() => {
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (standalone) return;
+  const blok = document.getElementById("installeer"), knop = document.getElementById("installKnop"), tekst = document.getElementById("installTekst");
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let uitgesteld = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); uitgesteld = e; blok.hidden = false; knop.hidden = false;
+  });
+  knop.addEventListener("click", async () => {
+    if (!uitgesteld) return;
+    uitgesteld.prompt(); await uitgesteld.userChoice.catch(() => {}); uitgesteld = null; blok.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { blok.hidden = true; });
+  if (ios){
+    blok.hidden = false;
+    tekst.innerHTML = "Open deze pagina in <b>Safari</b>, tik op het deelicoon (vierkant met pijl omhoog) en kies <b>Zet op beginscherm</b>. De app werkt dan ook zonder internet.";
+  } else if (/android/i.test(navigator.userAgent)){
+    blok.hidden = false;
+    tekst.innerHTML = "Tik op <b>Installeer de app</b>. Zie je die knop niet? Open het menu van Chrome (drie puntjes) en kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.";
+  }
+})();
+</script>
+</body>
+</html>
