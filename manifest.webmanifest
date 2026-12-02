@@ -1,0 +1,21 @@
+{
+  "name": "Prijzenlab",
+  "short_name": "Prijzenlab",
+  "description": "Twee vakoverstijgende lessen over vraag, aanbod en prijzen met computational thinking.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Les 1 · Promptlab", "url": "./#les1", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "Les 2 · Lineaire grafieken", "url": "./#les2", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}

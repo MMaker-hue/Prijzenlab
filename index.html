@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Prijzenlab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Prijzenlab: twee vakoverstijgende lessen over vraag, aanbod en prijzen met computational thinking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: witte werkruimte met glanzende kopbalk. Startscherm = twee leskaarten; in een les: links de fasen, midden het gesprek, rechts een live paneel (prompt of grafiek). Bewust één lichte stijl (wit). */
+:root{
+  --bg:#ffffff; --bg-soft:#f5f8fc; --card:#ffffff; --ink:#0f1b2d; --muted:#5b6b80; --line:#e3e9f1;
+  --accent:#1d4ed8; --accent-2:#0ea5e9; --accent-soft:#eaf1fe; --ok:#15803d; --ok-soft:#e9f7ee;
+  --warn:#b45309; --warn-soft:#fff6e8; --me:#eef4ff;
+  --shadow-sm:0 1px 2px rgba(15,27,45,.06),0 1px 1px rgba(15,27,45,.04);
+  --shadow-md:0 8px 24px -8px rgba(15,27,45,.14),0 2px 6px rgba(15,27,45,.05);
+  --gloss:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0) 55%);
+  --f-display:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.55}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* Kopbalk */
+header.top{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;padding:22px 24px;border-radius:18px;
+  background:linear-gradient(135deg,#0b2a6f 0%,#1d4ed8 55%,#0ea5e9 100%);color:#fff;box-shadow:var(--shadow-md)}
+header.top::before{content:"";position:absolute;inset:0 0 45% 0;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none}
+header.top > *{position:relative}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;margin:2px 0 0;line-height:1.1;text-wrap:balance}
+.sub{color:rgba(255,255,255,.86);margin:6px 0 0;max-width:62ch}
+.eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+header.top .eyebrow{color:rgba(255,255,255,.8)}
+.kopRechts{display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:0}
+.voortgang{width:220px;max-width:100%}
+.voortgang .lbl{font-size:.8rem;font-weight:600;color:rgba(255,255,255,.9);display:flex;justify-content:space-between}
+.balk{height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:5px}
+.balk i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#fff,#bfe6ff);transition:width .4s ease}
+/* Knoppen */
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f3f6fa);color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer;box-shadow:var(--shadow-sm);transition:transform .08s,box-shadow .15s}
+.btn:hover{box-shadow:var(--shadow-md)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{border-color:transparent;color:#fff;background:linear-gradient(180deg,#3b6cf0 0%,#1d4ed8 60%,#1a44c2 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -6px rgba(29,78,216,.6)}
+.btn.small{padding:6px 12px;font-size:.86rem}
+header.top .btn{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+header.top .btn.primary{background:#fff;color:var(--accent)}
+header.top .hint{color:rgba(255,255,255,.9)}
+.btn:focus-visible,textarea:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid rgba(29,78,216,.35);outline-offset:2px}
+.grid{display:grid;grid-template-columns:240px minmax(0,1fr) 340px;gap:20px;align-items:start}
+/* Fasen */
+.bonnen{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:8px}
+.bon{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow-sm);min-width:0}
+.bon .nr{grid-row:span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;color:var(--muted);background:var(--bg-soft);border:1px solid var(--line)}
+.bon .naam{font-weight:600;font-size:.92rem;line-height:1.3}
+.bon .ct{font-size:.74rem;color:var(--muted)}
+.bon.actief{border-color:rgba(29,78,216,.45);box-shadow:0 0 0 4px var(--accent-soft),var(--shadow-md)}
+.bon.actief .nr{color:#fff;border-color:transparent;background:linear-gradient(180deg,#3b6cf0,#1d4ed8)}
+.bon.actief .ct{color:var(--accent)}
+.bon.klaar .nr{color:#fff;border-color:transparent;background:linear-gradient(180deg,#22a35a,#15803d);font-size:0}
+.bon.klaar .nr::after{content:"✓";font-size:.95rem}
+/* Gesprek */
+.chat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-md)}
+.msg{max-width:86%;padding:11px 15px;border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.msg p{margin:.25em 0}
+.msg.bot{position:relative;background:var(--bg-soft);border:1px solid var(--line);align-self:flex-start;border-top-left-radius:4px;margin-left:40px}
+.msg.bot::before{content:"P";position:absolute;left:-40px;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.8rem;
+  background:linear-gradient(180deg,#3b6cf0,#1d4ed8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.msg.me{background:linear-gradient(180deg,#f4f8ff,#e8f0ff);border:1px solid #d6e3fb;align-self:flex-end;border-top-right-radius:4px;white-space:pre-wrap}
+.msg.tip{background:var(--warn-soft);border-color:#f6dcb3}
+.msg.goed{background:var(--ok-soft);border-color:#bfe5cc}
+.msg.fase{align-self:stretch;max-width:100%;margin:6px 0 0;background:none;border:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.msg.fase .eyebrow{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.msg.fase .eyebrow{white-space:normal}}
+.msg.fase::after{content:"";flex:1;height:1px;background:var(--line)}
+.msg.fase b{font-family:var(--f-display);font-size:1.1rem;font-weight:700}
+.msg.fase .eyebrow{display:inline-block;background:var(--accent-soft);padding:3px 9px;border-radius:99px}
+.msg ul{margin:.3em 0;padding-left:1.2em}
+.msg li{margin:.15em 0}
+.ok{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}
+.quote{font-family:var(--f-mono);font-size:.85rem;background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);padding:10px 12px;white-space:pre-wrap;border-radius:8px}
+.invoer{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.invoer label{font-weight:600;font-size:.9rem}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #d3dce8;border-radius:10px;padding:10px 12px;box-shadow:inset 0 1px 2px rgba(15,27,45,.05)}
+textarea:focus,input[type=text]:focus{border-color:var(--accent)}
+textarea{min-height:96px;resize:vertical}
+.rij{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opt{font:inherit;text-align:left;background:linear-gradient(180deg,#fff,#f5f8fc);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.opt:hover{border-color:rgba(29,78,216,.5);color:var(--accent);box-shadow:var(--shadow-md)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.check:hover{background:var(--bg-soft)}
+.check input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.volgorde{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;border:1px dashed #c8d3e2;border-radius:10px;background:var(--bg-soft)}
+.chip{font-size:.85rem;font-weight:600;background:#fff;color:var(--accent);border:1px solid #cddcfb;border-radius:99px;padding:4px 10px}
+.hint{color:var(--muted);font-size:.85rem}
+.typing{color:var(--muted);font-style:italic;font-size:.9rem}
+/* Prompt-paneel */
+.prompt{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0;box-shadow:var(--shadow-md);overflow:hidden}
+.prompt::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#1d4ed8,#0ea5e9)}
+.prompt h2{font-family:var(--f-display);font-size:1.15rem;margin:2px 0 0}
+.prompt .versie{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.steen{border-top:1px solid var(--line);padding:10px 0;min-width:0}
+.steen .k{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.steen .v{font-family:var(--f-mono);font-size:.82rem;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+.steen .v.leeg{color:#9aa7b8;font-style:italic;font-family:var(--f-body)}
+.steen.nieuw .v{background:var(--ok-soft);border-radius:6px;padding:4px 6px}
+.prompt .rij{margin-top:12px}
+.docent{margin-top:28px;max-width:80ch;color:var(--muted);font-size:.95rem;background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.docent summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.docent table{border-collapse:collapse;width:100%;font-size:.9rem;background:#fff}
+.docent td,.docent th{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tablewrap{overflow-x:auto}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#copyFallback{min-height:80px;margin-top:8px}
+@media (max-width:1080px){
+  .grid{grid-template-columns:minmax(0,1fr) 300px}
+  .bonnen{grid-column:1 / -1;position:static;flex-direction:row;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+  .bon{flex:0 0 210px;scroll-snap-align:start}
+}
+@media (max-width:760px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .prompt{position:relative}
+  .msg{max-width:100%}
+  .msg.bot{margin-left:0;border-top-left-radius:14px}
+  .msg.bot::before{display:none}
+  .kopRechts{align-items:flex-start}
+  header.top{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Startscherm en navigatie */
+body.thuis .lesView, body.thuis .voortgang, body.thuis #resetZone, body.thuis .terug{display:none}
+body.inles #lessen, body.inles .thuisInfo{display:none}
+.terug{color:#fff;text-decoration:none;font-weight:600;font-size:.88rem;opacity:.9}
+.terug:hover{opacity:1;text-decoration:underline}
+#lessen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.lesKaart{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow-md);display:flex;flex-direction:column;gap:10px;overflow:hidden;min-width:0}
+.lesKaart::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#1d4ed8,#0ea5e9)}
+.lesKaart h2{font-family:var(--f-display);font-size:1.45rem;margin:0;letter-spacing:-.01em}
+.lesKaart p{margin:0}
+.kaartSub{color:var(--accent);font-weight:600}
+.lesKop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.status{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg-soft);color:var(--muted);border:1px solid var(--line)}
+.status.bezig{background:var(--accent-soft);color:var(--accent);border-color:#cddcfb}
+.status.af{background:var(--ok-soft);color:var(--ok);border-color:#bfe5cc}
+.mini{margin:4px 0 6px;padding:0;list-style:none;counter-reset:m;display:grid;gap:4px}
+.mini li{counter-increment:m;display:flex;justify-content:space-between;gap:10px;font-size:.88rem;padding:6px 10px;background:var(--bg-soft);border-radius:8px}
+.mini li span::before{content:counter(m) ". ";color:var(--muted);font-weight:600}
+.mini em{font-style:normal;color:var(--muted);font-size:.8rem;text-align:right}
+.lesKaart .btn{align-self:flex-start;text-decoration:none;margin-top:auto}
+.thuisInfo{margin-top:22px;color:var(--muted);font-size:.92rem;max-width:80ch}
+/* Paneel les 2 */
+.prompt h3{font-family:var(--f-display);font-size:1rem;margin:2px 0 6px}
+.grafiek svg{width:100%;height:auto;display:block;margin-top:6px}
+.legenda{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:3px;font-size:.84rem}
+.legenda li{display:flex;align-items:center;gap:8px}
+.stip{width:14px;height:4px;border-radius:2px;display:inline-block}
+.sectie{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.leeg{color:#9aa7b8;font-style:italic;font-size:.88rem;margin:4px 0}
+.algo{margin:0;padding-left:1.4em;font-size:.88rem;display:grid;gap:4px}
+.algo li::marker{color:var(--accent);font-weight:700}
+.machine.dicht{opacity:.75}
+.machineVelden{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+.machineVelden label{font-size:.8rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.machineVelden input{padding:7px 8px;text-align:center}
+.spoor ol{margin:8px 0 0;padding-left:1.2em;font-family:var(--f-mono);font-size:.78rem;display:grid;gap:3px}
+.opt.hulp{border-style:dashed;color:var(--muted)}
+.installeer{display:flex;margin-bottom:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid #cddcfb;background:linear-gradient(180deg,#f6f9ff,#eaf1fe)}
+.installeer p{margin:2px 0 0;color:var(--muted);font-size:.92rem;max-width:60ch}
+body.inles .installeer{display:none}
+
+</style>
+
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prijzenlab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <a class="terug" href="#">← Alle lessen</a>
+      <div class="eyebrow" id="kopEyebrow">VOS5 · Vakoverstijgend · Computational thinking</div>
+      <h1 id="kopTitel">Prijzenlab</h1>
+      <p class="sub" id="kopSub"></p>
+    </div>
+    <div class="kopRechts">
+      <div class="voortgang" aria-live="polite"><div class="lbl"><span>Voortgang</span><span id="voortgangTxt">0 van 7</span></div><div class="balk"><i id="voortgangBalk"></i></div></div>
+      <div class="confirm" id="resetZone"></div>
+    </div>
+  </header>
+
+  <div class="installeer" id="installeer" hidden>
+    <div><b>Zet Prijzenlab op je telefoon</b><p id="installTekst">Installeer de app op je beginscherm. Hij werkt dan ook zonder internet.</p></div>
+    <button class="btn primary" type="button" id="installKnop" hidden>Installeer de app</button>
+  </div>
+  <section id="lessen" aria-label="Lessen"></section>
+  <p class="thuisInfo">Je werk wordt bewaard in deze browser. Ververs je de pagina, dan ga je verder waar je was. Aan het eind van elke les kopieer je je verslag en lever je het in bij je docent.</p>
+
+  <div class="grid lesView">
+    <nav class="bonnen" id="bonnen" aria-label="Fasen"></nav>
+    <main class="chat" id="chat" aria-live="polite">
+      <div id="msgs" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div class="invoer" id="invoer"></div>
+    </main>
+    <aside class="prompt" id="paneel" aria-label="Live paneel"></aside>
+  </div>
+  <textarea id="copyFallback" hidden readonly aria-label="Tekst om te kopiëren"></textarea>
+
+  <details class="docent">
+    <summary>Voor docenten: opbouw en CT per fase</summary>
+    <p>Deze app werkt met vaste regels (als-dan), niet met AI. Er gaat niets naar een server: alles blijft in de browser van de leerling. Leerlingen kopiëren aan het eind van elke les een verslag met al hun antwoorden, met per stap of die zelfstandig of met hulp is gezet.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Les</th><th>Fase</th><th>Wat de leerling doet</th><th>CT-strategie</th></tr>
+      <tr><td>1</td><td>1</td><td>Onderzoeksvraag scherp formuleren</td><td>Probleemformulering</td></tr>
+      <tr><td>1</td><td>2</td><td>Vraag opknippen in deelvragen</td><td>Decompositie</td></tr>
+      <tr><td>1</td><td>3</td><td>Oorzaak, gevolg en signaalwoord uit het artikel; koppelen aan vraag of aanbod; als-dan-regel</td><td>Patroonherkenning, logisch redeneren</td></tr>
+      <tr><td>1</td><td>4</td><td>Kiezen welke informatie in de prompt hoort</td><td>Abstraheren</td></tr>
+      <tr><td>1</td><td>5</td><td>Prompt bouwen: rol, taak, context, vorm, controle</td><td>Algoritmisch denken</td></tr>
+      <tr><td>1</td><td>6</td><td>Prompt testen, fouten vinden, bouwsteen verbeteren</td><td>Evalueren, debuggen</td></tr>
+      <tr><td>1</td><td>7</td><td>Hergebruik voor een andere crisis, reflectie</td><td>Generaliseren</td></tr>
+      <tr><td>2</td><td>1–4</td><td>Voorspellen wat a en b doen, controleren met de grafiek, toepassen op kosten en vraag</td><td>Patroonherkenning, abstraheren, logisch redeneren</td></tr>
+      <tr><td>2</td><td>5</td><td>Stappenplan voor een snijpunt in volgorde zetten en uitvoeren</td><td>Algoritmisch denken</td></tr>
+      <tr><td>2</td><td>6</td><td>Fout opsporen, algoritme testen op evenwijdige lijnen, stap 0 toevoegen, snijpuntmachine testen</td><td>Debuggen, testen</td></tr>
+      <tr><td>2</td><td>7</td><td>Zelfde algoritme voor marktevenwicht</td><td>Generaliseren</td></tr>
+    </table></div>
+  </details>
+</div>
+
+<script>
+(() => {
+"use strict";
+/* ---------- Gegevens les 1 ---------- */
+const FASEN1 = [
+  {naam:"Vraag scherp krijgen", ct:"Probleemformulering"},
+  {naam:"Opknippen in deelvragen", ct:"Decompositie"},
+  {naam:"Oorzaak en gevolg uit het artikel", ct:"Patroonherkenning · logisch redeneren"},
+  {naam:"Wat hoort erin?", ct:"Abstraheren"},
+  {naam:"Prompt bouwen met een stappenplan", ct:"Algoritmisch denken"},
+  {naam:"Testen en debuggen", ct:"Evalueren · debuggen"},
+  {naam:"Definitieve prompt", ct:"Generaliseren"}
+];
+const STENEN = [
+  {k:"rol", label:"Rol", leeg:"Wie moet de chatbot zijn?"},
+  {k:"taak", label:"Taak", leeg:"Wat moet hij doen?"},
+  {k:"context", label:"Context", leeg:"Wat moet hij weten?"},
+  {k:"vorm", label:"Vorm", leeg:"Hoe moet het antwoord eruitzien?"},
+  {k:"controle", label:"Controle", leeg:"Hoe check je of het klopt?"}
+];
+const W = {
+  vraagwoord:["waarom","hoe","wat","welke","welk","wanneer","wie","in hoeverre","hoeveel","waardoor"],
+  prijs:["prijs*","duur*","goedko*","kost*","betal*","schaars*"],
+  tijd:["oorlog*","1939","1940","1941","1942","1943","1944","1945","hongerwinter","bezetting","bezet*","wo2","wo 2","wo ii","ww2","tweede wereldoorlog"],
+  voedsel:["voedsel*","eten","brood","aardappel*","melk","boter","suiker*","vlees","graan","meel","tulp*","groente*","kaas","eieren","levensmiddel*","rantsoen*","bonnen","bonkaart*"],
+  oorzaak:["waarom","oorza*","hoe kwam","hoe komt","doordat","door wat","waardoor","hoe ontstond","wat zorgde"],
+  gevolg:["gevolg*","wat betekende","wat deed","effect*","leidde","wat merkten","hoe reageerde*","wat gebeurde","wat deden"],
+  wie:["wie","welke mensen","welke groep*","mensen","gezin*","boer*","stad","steden","platteland","arm*","rijk*","kinder*","bevolking","inwoners","westen"],
+  signaal:["doordat","omdat","waardoor","daardoor","dus","als gevolg van","leidde tot","leidden tot","zorgde voor","zorgden voor","vanwege","door","want","gevolg","oorzaak","veroorzaakt*","daarom","met als gevolg","zodat"],
+  stellig:["altijd","nooit","zeker","duidelijk","iedereen","niemand","alle","allemaal","volledig","absoluut","helemaal"],
+  bron:["bron*","volgens","niod","artikel","onderzoek*","historic*"],
+  werkwoord:["leg","beschrijf","vergelijk","geef","noem","maak","verklaar","beantwoord","vat","schrijf","analyseer"],
+  vorm:["tabel","opsomming","stappen","schakels","alinea*","punten","woorden","zinnen","lijst","kopjes"],
+  controle:["bron*","onzeker*","zeker","controle*","controleer","klopt","twijfel*","betrouwba*","volgens"]
+};
+const VOORBEELD = "De Hongerwinter duurde van 1942 tot 1945. In die tijd had iedereen in Nederland honger. Doordat de Duitsers het voedseltransport naar het westen blokkeerden, kwam er veel minder voedsel in de steden. Daardoor stegen de prijzen op de zwarte markt enorm. Mensen gingen op hongertochten naar het platteland om eten te ruilen. Het is duidelijk dat de bonnen helemaal niets meer waard waren. In april 1945 kwamen er voedseldroppings.";
+
+
+/* ================= MOTOR (gedeeld door beide lessen) ================= */
+let L = null;            // de les die nu open is
+let S = null;            // toestand van die les
+let transcript = [];
+let faseStart = null;
+let RUN = {};            // wordt vervangen bij wisselen van les, zodat een oude les stopt
+const $ = id => document.getElementById(id);
+const msgs = $("msgs"), invoer = $("invoer");
+const snel = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9\- ]+/g," ").replace(/\s+/g," ").trim();
+function vind(tekst, lijst){
+  const n = " " + norm(tekst) + " ";
+  return lijst.filter(w => w.endsWith("*") ? new RegExp("\\b" + w.slice(0,-1).replace(/[-]/g,"\\-")).test(n) : n.includes(" " + w + " "));
+}
+const heeft = (t, l) => vind(t, l).length > 0;
+const woorden = t => norm(t).split(" ").filter(Boolean).length;
+const wacht = ms => new Promise(r => setTimeout(r, snel ? 0 : ms));
+const nooit = () => new Promise(() => {});
+
+function leesGetal(tekst){
+  let t = String(tekst || "").replace(/[−–]/g,"-").toLowerCase().replace(/€|euro|boeken|blikjes/g,"").replace(/,/g,".").replace(/\s+/g,"");
+  if (t.includes("=")) t = t.split("=").pop();
+  if (/^[-+]?\d+(\.\d+)?$/.test(t)) return parseFloat(t);
+  const g = t.match(/-?\d+(?:\.\d+)?/g);
+  return g && g.length === 1 ? parseFloat(g[0]) : null;
+}
+const fmt = n => (Math.round(n * 1000) / 1000).toString().replace(".", ",");
+
+function opslagSleutel(k){ return "prijzenlab-" + k; }
+function bewaar(){ if (!L) return; try { localStorage.setItem(opslagSleutel(L.key), JSON.stringify({S, transcript, faseStart})); } catch(e){} }
+function laad(k){ try { const d = JSON.parse(localStorage.getItem(opslagSleutel(k)) || "null"); return d && d.S ? d : null; } catch(e){ return null; } }
+function wis(k){ try { localStorage.removeItem(opslagSleutel(k)); } catch(e){} }
+function naamOnthouden(n){ try { localStorage.setItem("prijzenlab-naam", n); } catch(e){} }
+function naamOpgeslagen(){ try { return localStorage.getItem("prijzenlab-naam") || ""; } catch(e){ return ""; } }
+
+function log(vraag, antwoord, zelf){
+  S.log.push({fase: S.fase + 1, vraag, antwoord: typeof antwoord === "string" ? antwoord : JSON.stringify(antwoord), zelf});
+  S.stappen++; if (zelf) S.zelf++;
+}
+
+function toonBonnen(){
+  if (!L) return;
+  $("bonnen").innerHTML = L.fasen.map((f,i) => `<div class="bon ${i === S.fase && !S.klaar ? "actief" : ""} ${i < S.fase || S.klaar ? "klaar" : ""}">
+    <div class="nr" aria-label="Fase ${i+1}">${i+1}</div><div class="naam">${esc(f.naam)}</div><div class="ct">${esc(f.ct)}</div></div>`).join("");
+  const af = S.klaar ? L.fasen.length : S.fase;
+  $("voortgangTxt").textContent = `${af} van ${L.fasen.length} afgerond`;
+  $("voortgangBalk").style.width = (af / L.fasen.length * 100) + "%";
+}
+function toonPrompt(){ if (L && L.paneel) L.paneel(); }
+
+function voegToe(cls, html, opslaan = true){
+  const d = document.createElement("div");
+  d.className = "msg " + cls; d.innerHTML = html;
+  msgs.appendChild(d);
+  if (opslaan) transcript.push({cls, html});
+  requestAnimationFrame(() => invoer.scrollIntoView({block:"nearest", behavior: snel ? "auto" : "smooth"}));
+  return d;
+}
+async function bot(html, cls = ""){
+  const mijn = RUN;
+  const t = voegToe("bot typing", "Prijzenlab denkt na…", false);
+  await wacht(320);
+  t.remove();
+  if (mijn !== RUN) return nooit();
+  voegToe("bot " + cls, html);
+}
+async function faseKop(i){
+  S.fase = i; toonBonnen(); bewaar();
+  voegToe("fase", `<span class="eyebrow">Fase ${i+1} · ${esc(L.fasen[i].ct)}</span><b>${esc(L.fasen[i].naam)}</b>`);
+}
+
+function ask(spec){
+  const mijn = RUN;
+  if (mijn !== RUN) return nooit();
+  return new Promise(resolve => {
+    invoer.innerHTML = "";
+    const klaar = (waarde, tonen) => {
+      if (mijn !== RUN) return;
+      invoer.innerHTML = "";
+      voegToe("me", esc(tonen));
+      bewaar();
+      resolve(waarde);
+    };
+    if (spec.type === "text" || spec.type === "area"){
+      const id = "inv-" + (spec.id || "veld");
+      if (spec.label) invoer.insertAdjacentHTML("beforeend", `<label for="${id}">${esc(spec.label)}</label>`);
+      const el = document.createElement(spec.type === "text" ? "input" : "textarea");
+      if (spec.type === "text"){ el.type = "text"; el.setAttribute("inputmode", spec.inputmode || "text"); }
+      el.id = id; el.placeholder = spec.placeholder || ""; el.value = spec.value || "";
+      el.autocomplete = "off";
+      invoer.appendChild(el);
+      const rij = document.createElement("div"); rij.className = "rij";
+      rij.innerHTML = `<button class="btn primary" type="button" data-stuur>Verstuur</button>${spec.hulp ? '<button class="btn" type="button" data-hulp>Help me in kleine stappen</button>' : ""}${spec.type === "area" ? '<span class="hint">of Ctrl + Enter</span>' : ""}`;
+      invoer.appendChild(rij);
+      const stuur = () => { const v = el.value.trim(); if (!v){ el.focus(); return; } klaar(v, v); };
+      rij.querySelector("[data-stuur]").onclick = stuur;
+      const h = rij.querySelector("[data-hulp]"); if (h) h.onclick = () => klaar("?", "Help me in kleine stappen");
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" && (spec.type === "text" || e.ctrlKey || e.metaKey)){ e.preventDefault(); stuur(); }
+      });
+      el.focus({preventScroll:true});
+    }
+    else if (spec.type === "choice"){
+      const rij = document.createElement("div"); rij.className = "rij";
+      spec.options.forEach(o => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "opt" + (o.value === "?" ? " hulp" : ""); b.textContent = o.label;
+        b.onclick = () => klaar(o.value, o.label);
+        rij.appendChild(b);
+      });
+      invoer.appendChild(rij);
+    }
+    else if (spec.type === "fields"){
+      spec.fields.forEach(f => {
+        invoer.insertAdjacentHTML("beforeend", `<label for="inv-${f.id}">${esc(f.label)}</label><input type="text" id="inv-${f.id}" autocomplete="off" placeholder="${esc(f.placeholder || "")}" value="${esc(f.value || "")}">`);
+      });
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn primary"; b.textContent = "Verstuur";
+      const rij = document.createElement("div"); rij.className = "rij"; rij.appendChild(b); invoer.appendChild(rij);
+      b.onclick = () => {
+        const out = {}; let leeg = null;
+        spec.fields.forEach(f => { out[f.id] = $("inv-" + f.id).value.trim(); if (!out[f.id] && !leeg) leeg = $("inv-" + f.id); });
+        if (leeg){ leeg.focus(); return; }
+        klaar(out, spec.fields.map(f => `${f.label}: ${out[f.id]}`).join("\n"));
+      };
+    }
+    else if (spec.type === "multi"){
+      spec.items.forEach(it => invoer.insertAdjacentHTML("beforeend",
+        `<label class="check" for="inv-${it.id}"><input type="checkbox" id="inv-${it.id}"><span>${esc(it.label)}</span></label>`));
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn primary"; b.textContent = "Klaar met kiezen";
+      const rij = document.createElement("div"); rij.className = "rij"; rij.appendChild(b); invoer.appendChild(rij);
+      b.onclick = () => {
+        const gekozen = spec.items.filter(it => $("inv-" + it.id).checked);
+        klaar(gekozen.map(it => it.id), gekozen.length ? gekozen.map(it => "✓ " + it.label).join("\n") : "(niets gekozen)");
+      };
+    }
+    else if (spec.type === "order"){
+      const gekozen = [];
+      invoer.insertAdjacentHTML("beforeend", `<div class="hint">${esc(spec.uitleg || "Klik de onderdelen aan in de goede volgorde.")}</div><div class="volgorde" id="volg"></div><div class="rij" id="pool"></div>`);
+      const teken = () => {
+        $("volg").innerHTML = gekozen.length ? gekozen.map((g,i) => `<span class="chip">${i+1}. ${esc(g)}</span>`).join("") : '<span class="hint">Nog niets gekozen</span>';
+        $("pool").innerHTML = "";
+        spec.items.filter(it => !gekozen.includes(it)).forEach(it => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = it;
+          b.onclick = () => { gekozen.push(it); teken(); };
+          $("pool").appendChild(b);
+        });
+        if (gekozen.length){
+          const w = document.createElement("button"); w.type = "button"; w.className = "btn small"; w.textContent = "Opnieuw";
+          w.onclick = () => { gekozen.length = 0; teken(); }; $("pool").appendChild(w);
+        }
+        if (gekozen.length === spec.items.length){
+          const k = document.createElement("button"); k.type = "button"; k.className = "btn primary"; k.textContent = "Dit is mijn volgorde";
+          k.onclick = () => klaar([...gekozen], gekozen.join(" → ")); $("pool").appendChild(k);
+        }
+      };
+      teken();
+    }
+  });
+}
+
+async function kopieer(tekst, statusEl){
+  try { await navigator.clipboard.writeText(tekst); statusEl.textContent = "Gekopieerd"; }
+  catch(e){
+    const f = $("copyFallback"); f.hidden = false; f.value = tekst; f.focus(); f.select();
+    statusEl.textContent = "Kopiëren lukte niet automatisch. De tekst staat onderaan geselecteerd: druk op Ctrl + C.";
+  }
+  setTimeout(() => { statusEl.textContent = ""; }, 5000);
+}
+function koppelVerslag(el){
+  const b = el.querySelector("[data-verslag]"); if (b) b.onclick = () => kopieer(L.verslag(), el.querySelector("[data-status]"));
+}
+
+/* Gedeelde bouwstenen voor oefenvragen (les 2) */
+function klopt(antwoord, juist){
+  if (typeof juist === "number"){ const g = leesGetal(antwoord); return g !== null && Math.abs(g - juist) < 1e-6; }
+  return antwoord === juist;
+}
+function vraagSpec(st, metHulp){
+  return st.opties
+    ? {type:"choice", options:[...st.opties.map(([l,v]) => ({label:l, value:v})), ...(metHulp ? [{label:"Help me in kleine stappen", value:"?"}] : [])]}
+    : {type:"text", placeholder:"Typ je antwoord (bijv. 2 of -1,5)", inputmode:"decimal", hulp:metHulp};
+}
+async function denkstap(st){
+  for (let poging = 1; poging <= 2; poging++){
+    await bot(`<p>${st.vraag}</p>`);
+    const a = await ask(vraagSpec(st, false));
+    if (klopt(a, st.juist)){ log(st.vraag.replace(/<[^>]+>/g,""), a, poging === 1); await bot(`<p>${st.uitleg}</p>`, "goed"); return; }
+    if (poging === 1) await bot("<p>Nog niet. Lees de vraag nog eens rustig.</p>", "tip");
+    else { log(st.vraag.replace(/<[^>]+>/g,"") + " (uitgelegd)", a, false); await bot(`<p>Uitleg: ${st.uitleg}</p>`, "tip"); }
+  }
+}
+async function opgave(o){
+  await bot(`${o.context || ""}<p><b>${o.vraag}</b></p>`);
+  let a = await ask(vraagSpec(o, true));
+  if (a !== "?" && klopt(a, o.juist)){
+    log(o.vraag.replace(/<[^>]+>/g,""), a, true);
+    await bot(`<p>Goed, en helemaal zelf! ${o.uitleg}</p>`, "goed");
+    if (o.na) await o.na();
+    return;
+  }
+  await bot(a === "?" ? "<p>Prima. We knippen het probleem op in kleinere stappen (<b>decompositie</b>).</p>" : "<p>Nog niet. We knippen het probleem op in kleinere stappen (<b>decompositie</b>).</p>", "tip");
+  for (const st of o.stappen) await denkstap(st);
+  await bot(`<p>Terug naar de hoofdvraag. Gebruik wat je net hebt uitgezocht.</p><p><b>${o.vraag}</b></p>`);
+  a = await ask(vraagSpec(o, false));
+  const ok = klopt(a, o.juist);
+  log(o.vraag.replace(/<[^>]+>/g,"") + " (na denkstappen)", a, false);
+  await bot(ok ? `<p>Goed! ${o.uitleg}</p>` : `<p>Het antwoord: ${o.uitleg}</p>`, ok ? "goed" : "tip");
+  if (o.na) await o.na();
+}
+async function doorvraag(tekst, model){
+  await bot(`<p><b>Doorvraag.</b> ${tekst}</p>`);
+  const eigen = await ask({type:"area", placeholder:"Jouw antwoord in één of twee zinnen"});
+  log("Doorvraag: " + tekst.replace(/<[^>]+>/g,""), eigen, true);
+  await bot(`<p>Vergelijk met dit modelantwoord:</p><div class="quote">${esc(model)}</div><p>Klopt jouw antwoord hiermee?</p>`);
+  const oordeel = await ask({type:"choice", options:[{label:"Ja",value:"ja"},{label:"Deels",value:"deels"},{label:"Nee",value:"nee"}]});
+  log("Zelfbeoordeling doorvraag", oordeel, true);
+}
+async function ctReflectie(opties){
+  await bot("<p>Laatste vraag. Welke CT-strategie heb je in deze les het meest gebruikt?</p>");
+  const ct = await ask({type:"choice", options: opties.map(x => ({label:x, value:x}))});
+  await bot(`<p>Geef één voorbeeld uit deze les waarin je ${esc(ct.toLowerCase())} gebruikte.</p>`);
+  const vb = await ask({type:"area", placeholder:"In fase … deed ik …"});
+  log("Reflectie CT-strategie", `${ct}: ${vb}`, true);
+}
+function afsluiting(extra){
+  S.klaar = true; toonBonnen(); bewaar();
+  const d = voegToe("bot goed", `<p><b>Klaar, ${esc(S.naam)}!</b> Je hebt ${S.zelf} van de ${S.stappen} stappen zelfstandig gezet. ${extra}</p>
+    <p>Kopieer je verslag en lever het in bij je docent (Teams, Magister of een Word-bestand).</p>
+    <div class="rij"><button class="btn primary" type="button" data-verslag>Kopieer verslag</button><span class="hint" data-status></span></div>`);
+  koppelVerslag(d);
+  invoer.innerHTML = "";
+}
+function verslagStappen(regels){
+  regels.push("--- Alle stappen ---");
+  S.log.forEach(l => regels.push(`[Fase ${l.fase}] ${l.vraag}${l.zelf ? "" : " (met hulp)"}: ${l.antwoord}`));
+  return regels.join("\n");
+}
+
+/* ================= LES 1 · FASE 1 ================= */
+function checkVraag(v){
+  const m = [];
+  if (!heeft(v, W.vraagwoord)) m.push("een vraagwoord (waarom, hoe, wat …)");
+  if (!heeft(v, W.prijs) && !heeft(v, W.voedsel)) m.push("waar het over gaat: prijzen van voedsel");
+  if (!heeft(v, W.tijd)) m.push("een periode (bijv. de Hongerwinter of 1940–1945)");
+  return m;
+}
+function checklijst(v){
+  const items = [
+    ["vraagwoord", heeft(v, W.vraagwoord)], ["prijzen of voedsel", heeft(v, W.prijs) || heeft(v, W.voedsel)],
+    ["periode", heeft(v, W.tijd)], ["vraagteken", v.trim().endsWith("?")]
+  ];
+  return "<ul>" + items.map(([n,ok]) => `<li><span class="${ok ? "ok" : "warn"}">${ok ? "✓" : "!"}</span> ${n}</li>`).join("") + "</ul>";
+}
+async function l1f1(){
+  await faseKop(0);
+  await bot(`<p>Een chatbot geeft een beter antwoord als jij precies weet wat je vraagt. Daarom begin je niet met de prompt, maar met je <b>onderzoeksvraag</b>.</p>
+    <p>Wat wil je weten over <b>voedselprijzen in de oorlog</b>? Schrijf één vraag.</p>`);
+  for (let poging = 1; poging <= 2; poging++){
+    const v = await ask({type:"area", placeholder:"Bijvoorbeeld: Waarom … tijdens …?"});
+    const mist = checkVraag(v);
+    if (!mist.length){
+      S.vraag = v.endsWith("?") ? v : v + "?";
+      log("Onderzoeksvraag", S.vraag, poging === 1);
+      await bot(`<p>Sterke vraag. Mijn controle:</p>${checklijst(v)}<p>Je hebt het probleem eerst helder omschreven voordat je het gaat oplossen. Dat heet <b>probleemformulering</b>.</p>`, "goed");
+      return;
+    }
+    if (poging === 1){
+      await bot(`<p>Ik loop je vraag na met mijn controlelijst:</p>${checklijst(v)}<p>Er ontbreekt nog: <b>${esc(mist.join(", "))}</b>. Probeer het nog een keer.</p>`, "tip");
+    } else {
+      log("Onderzoeksvraag (2 pogingen)", v, false);
+    }
+  }
+  await bot("<p>We bouwen je vraag samen op in drie kleine stappen.</p><p><b>Stap 1.</b> Over welke periode gaat je vraag?</p>", "tip");
+  S.periode = await ask({type:"choice", options:[
+    {label:"De bezetting (1940–1944)", value:"de bezetting (1940–1944)"},
+    {label:"De Hongerwinter (1944–1945)", value:"de Hongerwinter (1944–1945)"},
+    {label:"De hele oorlog (1940–1945)", value:"de Tweede Wereldoorlog (1940–1945)"}]});
+  await bot("<p><b>Stap 2.</b> Over welk voedsel gaat het?</p>");
+  S.product = await ask({type:"choice", options:[
+    {label:"Brood", value:"brood"},{label:"Aardappelen", value:"aardappelen"},
+    {label:"Suikerbieten en tulpenbollen", value:"suikerbieten en tulpenbollen"},{label:"Voedsel in het algemeen", value:"voedsel"}]});
+  await bot("<p><b>Stap 3.</b> Wat wil je vooral weten?</p>");
+  const focus = await ask({type:"choice", options:[
+    {label:"Waarom de prijzen stegen (oorzaak)", value:"oorzaak"},
+    {label:"Wat de gevolgen waren", value:"gevolg"},
+    {label:"Allebei", value:"beide"}]});
+  const kern = {oorzaak:`Waarom stegen de prijzen van ${S.product} in Nederland tijdens ${S.periode}?`,
+    gevolg:`Wat waren de gevolgen van de hoge prijzen van ${S.product} in Nederland tijdens ${S.periode}?`,
+    beide:`Waarom stegen de prijzen van ${S.product} in Nederland tijdens ${S.periode}, en wat waren de gevolgen voor de mensen?`}[focus];
+  await bot(`<p>Van jouw drie keuzes maak ik deze vraag:</p><div class="quote">${esc(kern)}</div><p>Je mag hem aanpassen in je eigen woorden.</p>`);
+  const v = await ask({type:"area", value:kern});
+  S.vraag = v;
+  log("Onderzoeksvraag (opgebouwd in stappen)", v, false);
+  await bot("<p>Mooi. Je hebt je vraag opgebouwd uit periode, product en focus. Precies zo maak je een probleem duidelijk.</p>", "goed");
+}
+
+/* ================= FASE 2: decompositie ================= */
+async function l1f2(){
+  await faseKop(1);
+  await bot(`<p>Een grote vraag beantwoord je makkelijker in stukjes. Knip je vraag op in <b>drie deelvragen</b>:</p>
+    <div class="quote">${esc(S.vraag)}</div>`);
+  const velden = [
+    {id:"oorzaak", label:"Deelvraag over de oorzaak", placeholder:"Waarom / hoe kwam het dat …?"},
+    {id:"gevolg", label:"Deelvraag over het gevolg", placeholder:"Wat was het gevolg van …?"},
+    {id:"wie", label:"Deelvraag over wie het trof", placeholder:"Welke mensen …?"}
+  ];
+  const check = a => {
+    const fout = [];
+    if (!heeft(a.oorzaak, W.oorzaak)) fout.push("De oorzaak-vraag mist een woord als <i>waarom</i>, <i>hoe kwam het</i> of <i>doordat</i>.");
+    if (!heeft(a.gevolg, W.gevolg)) fout.push("De gevolg-vraag mist een woord als <i>gevolg</i>, <i>wat betekende</i> of <i>wat gebeurde</i>.");
+    if (!heeft(a.wie, W.wie)) fout.push("De derde vraag moet gaan over <i>wie</i>: welke mensen of groepen, in de stad of op het platteland?");
+    return fout;
+  };
+  let a = null;
+  for (let poging = 1; poging <= 2; poging++){
+    a = await ask({type:"fields", fields: velden.map(f => ({...f, value: a ? a[f.id] : ""}))});
+    const fout = check(a);
+    if (!fout.length){
+      S.deelvragen = [a.oorzaak, a.gevolg, a.wie];
+      log("Deelvragen", S.deelvragen.join(" | "), poging === 1);
+      await bot("<p>Drie deelvragen die samen je hoofdvraag beantwoorden. Je hebt een groot probleem opgedeeld in kleinere problemen: <b>decompositie</b>.</p>", "goed");
+      return;
+    }
+    if (poging === 1) await bot("<p>Bijna. Ik zie nog dit:</p><ul>" + fout.map(f => `<li>${f}</li>`).join("") + "</ul><p>Pas je deelvragen aan.</p>", "tip");
+  }
+  const start = {
+    oorzaak:`Waarom werd ${S.product} schaarser tijdens ${S.periode}?`,
+    gevolg:`Wat was het gevolg van de hogere prijzen voor het dagelijks leven?`,
+    wie:`Welke mensen hadden het meest last van de hoge prijzen, in de stad of op het platteland?`
+  };
+  await bot("<p>Ik geef je een begin per deelvraag. Verander ze zo dat ze passen bij jouw artikel.</p>", "tip");
+  a = await ask({type:"fields", fields: velden.map(f => ({...f, value: start[f.id]}))});
+  S.deelvragen = [a.oorzaak, a.gevolg, a.wie];
+  log("Deelvragen (met voorbeeld)", S.deelvragen.join(" | "), false);
+}
+
+/* ================= FASE 3: oorzaak en gevolg uit het artikel ================= */
+const KOPPEL = {"aanbod daalt":"stijgt","aanbod stijgt":"daalt","vraag stijgt":"stijgt","vraag daalt":"daalt"};
+async function eenZin(nr){
+  await bot(`<p><b>Zin ${nr}.</b> Zoek in het artikel een zin waarin een <b>oorzaak</b> en een <b>gevolg</b> staan. Typ of plak die zin hier.</p>
+    <p class="hint">Tip: zoek naar signaalwoorden zoals <i>doordat, waardoor, omdat, als gevolg van, leidde tot</i>.</p>`);
+  let zin = "";
+  for (let poging = 1; poging <= 2; poging++){
+    zin = await ask({type:"area", placeholder:"Zin uit het artikel"});
+    if (heeft(zin, W.signaal)) break;
+    if (poging === 1) await bot("<p>Ik vind in deze zin geen signaalwoord voor oorzaak of gevolg. Lees verder in het artikel en kies een zin met bijvoorbeeld <i>doordat</i>, <i>waardoor</i> of <i>als gevolg van</i>.</p>", "tip");
+    else await bot("<p>Ook hier vind ik geen signaalwoord. We gaan toch verder, maar let goed op: staat het verband in de zin, of moet je het zelf bedenken?</p>", "tip");
+  }
+  const gevonden = vind(zin, W.signaal);
+  await bot("<p>Welk woord in jouw zin laat het verband tussen oorzaak en gevolg zien?</p>");
+  for (let poging = 1; poging <= 2; poging++){
+    const sw = await ask({type:"text", placeholder:"Het signaalwoord"});
+    const n = norm(sw);
+    if (n && heeft(zin, [n]) && heeft(n, W.signaal)){ log("Signaalwoord", sw, poging === 1); await bot(`<p><b>${esc(sw)}</b> is inderdaad het signaalwoord.</p>`, "goed"); break; }
+    if (poging === 1) await bot(n && !heeft(zin,[n]) ? "<p>Dat woord staat niet in je zin. Kijk nog eens.</p>" : "<p>Dat is geen signaalwoord voor oorzaak of gevolg. Welk woord verbindt de twee delen van de zin?</p>", "tip");
+    else { log("Signaalwoord (niet gevonden)", sw, false); await bot(gevonden.length ? `<p>Ik had dit gevonden: <b>${esc(gevonden.join(", "))}</b>.</p>` : "<p>Er staat geen duidelijk signaalwoord in. Het verband moet je dan zelf afleiden.</p>", "tip"); }
+  }
+  await bot("<p>Knip de zin nu in twee delen.</p>");
+  const delen = await ask({type:"fields", fields:[
+    {id:"oorzaak", label:"Oorzaak (wat gebeurde eerst?)", placeholder:"Bijv. de spoorwegstaking"},
+    {id:"gevolg", label:"Gevolg (wat kwam daarna?)", placeholder:"Bijv. er kwam minder voedsel in de steden"}]});
+  log("Oorzaak en gevolg", `${delen.oorzaak} → ${delen.gevolg}`, true);
+  await bot(`<div class="quote">${esc(delen.oorzaak)}  →  ${esc(delen.gevolg)}</div><p>Kijk nu met de bril van economie. Wat veranderde er op de markt?</p>`);
+  let markt = "", prijs = "";
+  for (let poging = 1; poging <= 2; poging++){
+    markt = await ask({type:"choice", options:[
+      {label:"Het aanbod daalde (er was minder)", value:"aanbod daalt"},{label:"Het aanbod steeg (er was meer)", value:"aanbod stijgt"},
+      {label:"De vraag steeg (mensen wilden meer)", value:"vraag stijgt"},{label:"De vraag daalde (mensen wilden minder)", value:"vraag daalt"}]});
+    await bot("<p>En wat gebeurt er dan met de prijs?</p>");
+    prijs = await ask({type:"choice", options:[{label:"De prijs stijgt", value:"stijgt"},{label:"De prijs daalt", value:"daalt"}]});
+    if (KOPPEL[markt] === prijs){ log("Markt en prijs", `${markt} → prijs ${prijs}`, poging === 1); await bot(`<p>Klopt: als het ${esc(markt)}, dan ${esc(prijs)} de prijs.</p>`, "goed"); break; }
+    if (poging === 1){
+      await bot(markt.startsWith("aanbod")
+        ? "<p>Denk even na: er zijn <b>minder</b> aardappelen, maar mensen hebben net zo veel honger. Wordt het dan makkelijker of moeilijker om ze te krijgen? Wat doet een verkoper dan met de prijs?</p><p>Probeer het opnieuw: wat veranderde er op de markt?</p>"
+        : "<p>Denk even na: als <b>veel meer</b> mensen hetzelfde willen kopen, wie krijgt het dan? Wat doet een verkoper dan met de prijs?</p><p>Probeer het opnieuw: wat veranderde er op de markt?</p>", "tip");
+    } else {
+      log("Markt en prijs (fout)", `${markt} → prijs ${prijs}`, false);
+      await bot(`<p>Als het ${esc(markt)}, dan <b>${esc(KOPPEL[markt])}</b> de prijs. Minder aanbod of meer vraag maakt iets schaarser en dus duurder.</p>`, "tip");
+      prijs = KOPPEL[markt];
+    }
+  }
+  await bot("<p>Zet je inzicht nu om in een <b>als-dan-regel</b>. Zo'n regel kan een computer volgen, en jij kunt hem in je prompt gebruiken.</p><p class=\"hint\">Vorm: Als …, dan … de prijs van …</p>");
+  let regel = "";
+  for (let poging = 1; poging <= 2; poging++){
+    regel = await ask({type:"area", placeholder:"Als …, dan …"});
+    const n = norm(regel);
+    const ok = n.startsWith("als ") && n.includes(" dan ") && heeft(regel, W.prijs);
+    if (ok){ log("Als-dan-regel", regel, poging === 1); S.regels.push(regel); await bot("<p>Dat is een heldere regel. <b>Logisch redeneren</b>: uit informatie een conclusie trekken die altijd zo werkt.</p>", "goed"); return; }
+    if (poging === 1) await bot(`<p>Mijn controle:</p><ul>
+      <li><span class="${n.startsWith("als ") ? "ok" : "warn"}">${n.startsWith("als ") ? "✓" : "!"}</span> begint met <i>Als</i></li>
+      <li><span class="${n.includes(" dan ") ? "ok" : "warn"}">${n.includes(" dan ") ? "✓" : "!"}</span> bevat <i>dan</i></li>
+      <li><span class="${heeft(regel, W.prijs) ? "ok" : "warn"}">${heeft(regel, W.prijs) ? "✓" : "!"}</span> zegt iets over de <i>prijs</i></li></ul>`, "tip");
+  }
+  const voorstel = `Als ${delen.oorzaak.replace(/[.]$/,"")}, dan ${markt.replace("aanbod daalt","daalt het aanbod").replace("aanbod stijgt","stijgt het aanbod").replace("vraag stijgt","stijgt de vraag").replace("vraag daalt","daalt de vraag")} en ${prijs} de prijs van ${S.product}.`;
+  await bot(`<p>Ik zet jouw onderdelen in de vorm van een regel. Maak hem af in je eigen woorden:</p>`, "tip");
+  regel = await ask({type:"area", value:voorstel});
+  S.regels.push(regel); log("Als-dan-regel (opgebouwd)", regel, false);
+}
+async function l1f3(){
+  await faseKop(2);
+  await bot("<p>Nu werk je met het <b>artikel</b> van je docent. Je haalt er oorzaak-gevolgverbanden uit, net zoals een computer patronen in tekst zoekt.</p>");
+  await eenZin(1);
+  await bot("<p>Wil je nog een tweede zin onderzoeken? Met twee regels kun je een patroon zoeken.</p>");
+  const nog = await ask({type:"choice", options:[{label:"Ja, nog een zin", value:"ja"},{label:"Nee, verder", value:"nee"}]});
+  if (nog === "ja"){
+    await eenZin(2);
+    await bot(`<p>Leg je twee regels naast elkaar:</p><div class="quote">1. ${esc(S.regels[0])}\n2. ${esc(S.regels[1])}</div><p>Wat hebben ze gemeen? Maak <b>één algemene regel</b> die voor allebei geldt. Gebruik de woorden <i>vraag</i> of <i>aanbod</i>.</p>`);
+    for (let poging = 1; poging <= 2; poging++){
+      const alg = await ask({type:"area", placeholder:"Als het aanbod … / Als de vraag …, dan …"});
+      const ok = norm(alg).startsWith("als ") && (heeft(alg,["aanbod","vraag"])) && heeft(alg, W.prijs);
+      if (ok || poging === 2){
+        S.regels.push(alg); log("Algemene regel (patroon)", alg, ok && poging === 1);
+        await bot(ok ? "<p>Je hebt in twee verschillende situaties hetzelfde patroon gevonden. Dat is <b>patroonherkenning</b>.</p>" : "<p>Een algemene regel kan zijn: <i>Als het aanbod daalt terwijl de vraag gelijk blijft, dan stijgt de prijs.</i> Vergelijk die met jouw regel.</p>", ok ? "goed" : "tip");
+        break;
+      }
+      await bot("<p>Je algemene regel moet beginnen met <i>Als</i>, de woorden <i>vraag</i> of <i>aanbod</i> bevatten en iets over de <i>prijs</i> zeggen.</p>", "tip");
+    }
+  }
+}
+
+/* ================= FASE 4: abstraheren ================= */
+const ABSTRACT = [
+  {id:"periode", label:"De periode waar het over gaat", hoort:true, waarom:"Zonder periode weet de chatbot niet welke oorlog of welk jaar je bedoelt."},
+  {id:"land", label:"Dat het over Nederland gaat", hoort:true, waarom:"De situatie was in elk land anders."},
+  {id:"niveau", label:"Je niveau (4 havo/vwo), zodat de uitleg begrijpelijk is", hoort:true, waarom:"Dan past het antwoord bij wat jij kunt lezen."},
+  {id:"begrippen", label:"De begrippen vraag, aanbod en prijs", hoort:true, waarom:"Daarmee koppel je geschiedenis aan economie."},
+  {id:"regel", label:"Jouw als-dan-regel uit het artikel", hoort:true, waarom:"Zo bouwt de chatbot voort op jouw eigen bron."},
+  {id:"lievelings", label:"Je lievelingseten", hoort:false, waarom:"Dat heeft niets met je vraag te maken."},
+  {id:"lestijd", label:"Hoe laat je les begint", hoort:false, waarom:"Irrelevant voor de inhoud."},
+  {id:"leuk", label:"Dat je het antwoord graag leuk wilt vinden", hoort:false, waarom:"Dat zegt niets over wat de chatbot moet uitleggen."}
+];
+async function l1f4(){
+  await faseKop(3);
+  await bot("<p>Een goede prompt bevat alleen de informatie die de chatbot nodig heeft. Al het andere laat je weg. Dat heet <b>abstraheren</b>.</p><p>Vink aan wat in je prompt hoort.</p>");
+  const items = [...ABSTRACT].sort((a,b) => a.id.localeCompare(b.id));
+  for (let poging = 1; poging <= 3; poging++){
+    const gekozen = await ask({type:"multi", items: items.map(i => ({id:i.id, label:i.label}))});
+    const teVeel = ABSTRACT.filter(i => !i.hoort && gekozen.includes(i.id));
+    const teWeinig = ABSTRACT.filter(i => i.hoort && !gekozen.includes(i.id));
+    if (!teVeel.length && !teWeinig.length){
+      S.abstract = gekozen; log("Abstraheren: gekozen informatie", gekozen.join(", "), poging === 1);
+      await bot("<p>Precies goed. Alles wat de chatbot nodig heeft, en niets meer.</p>", "goed"); return;
+    }
+    if (poging < 3){
+      await bot(`<p>Nog niet helemaal.</p><ul>${teVeel.length ? `<li>Je hebt <b>${teVeel.length}</b> ding(en) aangevinkt dat er niet in hoort. Vraag je bij elk vinkje af: helpt dit de chatbot om mijn vraag te beantwoorden?</li>` : ""}${teWeinig.length ? `<li>Je mist nog <b>${teWeinig.length}</b> ding(en) dat wel nodig is.${poging === 2 ? " Hint: " + esc(teWeinig[0].waarom) : ""}</li>` : ""}</ul>`, "tip");
+    } else {
+      S.abstract = ABSTRACT.filter(i => i.hoort).map(i => i.id); log("Abstraheren (na uitleg)", gekozen.join(", "), false);
+      await bot("<ul>" + ABSTRACT.map(i => `<li><span class="${i.hoort ? "ok" : "warn"}">${i.hoort ? "Wel" : "Niet"}</span>: ${esc(i.label)}. ${esc(i.waarom)}</li>`).join("") + "</ul>", "tip");
+    }
+  }
+}
+
+/* ================= FASE 5: algoritmisch denken ================= */
+const JUISTE_VOLGORDE = ["Rol","Taak","Context","Vorm","Controle"];
+async function bouwsteen(k, uitleg, opties, check, foutTekst, prefill){
+  S.nieuw = k; toonPrompt();
+  await bot(uitleg);
+  let keuze = "zelf";
+  if (opties){
+    keuze = await ask({type:"choice", options:[...opties.map(o => ({label:o, value:o})), {label:"Ik schrijf het zelf", value:"zelf"}]});
+  }
+  let waarde = keuze !== "zelf" ? keuze : "";
+  for (let poging = 1; poging <= 2; poging++){
+    waarde = await ask({type:"area", value: waarde || prefill || "", placeholder:"Schrijf je bouwsteen"});
+    if (check(waarde)){ break; }
+    if (poging === 1) await bot(foutTekst, "tip");
+  }
+  S.stenen[k] = waarde; log("Bouwsteen " + k, waarde, keuze === "zelf");
+  toonPrompt(); bewaar();
+}
+async function l1f5(){
+  await faseKop(4);
+  await bot("<p>Nu bouw je de prompt met een vast <b>stappenplan</b>. Een stappenplan dat altijd werkt, heet een <b>algoritme</b>.</p><p>Een sterke prompt bestaat uit vijf bouwstenen. In welke volgorde zet je ze?</p><ul><li><b>Rol</b>: wie moet de chatbot zijn?</li><li><b>Taak</b>: wat moet hij doen?</li><li><b>Context</b>: wat moet hij weten?</li><li><b>Vorm</b>: hoe moet het antwoord eruitzien?</li><li><b>Controle</b>: hoe zorg je dat het klopt?</li></ul>");
+  const schud = ["Context","Controle","Rol","Vorm","Taak"];
+  for (let poging = 1; poging <= 3; poging++){
+    const v = await ask({type:"order", items:schud});
+    if (v.join() === JUISTE_VOLGORDE.join()){ log("Volgorde stappenplan", v.join(" → "), poging === 1); await bot("<p>Goed: Rol → Taak → Context → Vorm → Controle. Eerst wie en wat, dan de achtergrond, dan de vorm, en als laatste de controle.</p>", "goed"); break; }
+    if (poging === 1) await bot(v[0] !== "Rol" ? "<p>Denk na: wat moet de chatbot als <b>eerste</b> weten? Wie hij is, of wat hij moet doen?</p>" : "<p>Het begin klopt. Denk na over het einde: welke bouwsteen controleert alles wat ervoor komt?</p>", "tip");
+    else if (poging === 2) await bot("<p>Hint: eerst <b>wie</b> (rol) en <b>wat</b> (taak). Daarna wat de chatbot moet <b>weten</b>, dan de <b>vorm</b>, en als laatste de <b>controle</b>.</p>", "tip");
+    else { log("Volgorde stappenplan (na hints)", v.join(" → "), false); await bot("<p>De volgorde die we gebruiken is: Rol → Taak → Context → Vorm → Controle.</p>", "tip"); }
+  }
+
+  await bouwsteen("rol",
+    "<p><b>Bouwsteen 1: Rol.</b> Wie moet de chatbot zijn? Begin met <i>Je bent …</i></p>",
+    ["Je bent een geschiedenisdocent die uitleg geeft aan leerlingen.","Je bent een econoom die vraag en aanbod uitlegt aan leerlingen."],
+    v => /^(je|jij) bent\b/.test(norm(v)) && woorden(v) >= 4,
+    "<p>Begin je rol met <i>Je bent</i> en zeg wat voor iemand de chatbot is, bijvoorbeeld een docent of econoom.</p>");
+
+  await bot("<p><b>Bouwsteen 2: Taak.</b> Wat moet de chatbot doen? Begin met een werkwoord zoals <i>Leg uit</i>, <i>Beschrijf</i> of <i>Vergelijk</i>. Ik heb je onderzoeksvraag en deelvragen alvast ingevuld.</p>");
+  S.nieuw = "taak"; toonPrompt();
+  let taak = "";
+  const taakStart = `Leg uit: ${S.vraag} Behandel deze deelvragen: 1) ${S.deelvragen[0] || ""} 2) ${S.deelvragen[1] || ""} 3) ${S.deelvragen[2] || ""}`;
+  for (let poging = 1; poging <= 2; poging++){
+    taak = await ask({type:"area", value: taak || taakStart});
+    if (heeft(taak.split(" ").slice(0,3).join(" "), W.werkwoord)) break;
+    if (poging === 1) await bot("<p>Begin je taak met een werkwoord, zodat de chatbot weet wat hij moet <b>doen</b>: <i>Leg uit</i>, <i>Beschrijf</i>, <i>Vergelijk</i>.</p>", "tip");
+  }
+  S.stenen.taak = taak; log("Bouwsteen taak", taak, true); toonPrompt(); bewaar();
+
+  const ctx = [];
+  if (S.abstract.includes("periode") || S.abstract.includes("land")) ctx.push(`Het gaat over Nederland tijdens ${S.periode}.`);
+  if (S.abstract.includes("niveau")) ctx.push("Ik zit in 4 havo/vwo, dus gebruik begrijpelijke taal.");
+  if (S.abstract.includes("begrippen")) ctx.push("Gebruik de begrippen vraag, aanbod en prijs.");
+  if (S.abstract.includes("regel") && S.regels.length) ctx.push(`Gebruik deze redenering uit mijn artikel: ${S.regels[S.regels.length-1]}`);
+  await bouwsteen("context",
+    "<p><b>Bouwsteen 3: Context.</b> Ik heb de informatie die je in fase 4 koos alvast als context gezet. Lees het na en pas aan waar nodig.</p>",
+    null,
+    v => heeft(v, W.tijd) && heeft(v, ["vraag","aanbod"]),
+    "<p>Je context moet in elk geval de <b>periode</b> noemen en de begrippen <b>vraag</b> of <b>aanbod</b> bevatten.</p>",
+    ctx.join(" "));
+
+  await bouwsteen("vorm",
+    "<p><b>Bouwsteen 4: Vorm.</b> Hoe moet het antwoord eruitzien? Noem een lengte of een opbouw.</p>",
+    ["Antwoord in maximaal 150 woorden, als een keten van 5 schakels met een signaalwoord tussen elke schakel.","Antwoord in een tabel met drie kolommen: oorzaak, gevolg, wie had er last van."],
+    v => /\d/.test(v) || heeft(v, W.vorm),
+    "<p>Maak je vorm concreet: hoeveel woorden, zinnen of schakels? Of in een tabel of opsomming?</p>");
+
+  await bouwsteen("controle",
+    "<p><b>Bouwsteen 5: Controle.</b> Een chatbot kan dingen verzinnen. Hoe zorg je dat je kunt checken of het klopt?</p>",
+    ["Noem bij elke bewering op welke bron je je baseert, en zeg het eerlijk als je iets niet zeker weet.","Geef aan welke informatie zeker is en welke onzeker, en gebruik geen woorden als 'iedereen' of 'altijd' als dat niet klopt."],
+    v => heeft(v, W.controle),
+    "<p>Je controle moet de chatbot vragen om <b>bronnen</b> te noemen of aan te geven wat <b>onzeker</b> is.</p>");
+  S.nieuw = null; toonPrompt();
+  S.versies.push({versie:1, prompt:promptTekst()});
+  await bot(`<p>Je prompt is af. Je ziet hem bij <i>Jouw prompt</i>. Dit is <b>versie 1</b>:</p><div class="quote">${esc(promptTekst())}</div>`, "goed");
+}
+
+/* ================= FASE 6: testen en debuggen ================= */
+function analyse(t){
+  const sig = vind(t, W.signaal), stel = vind(t, W.stellig), bron = heeft(t, W.bron);
+  const jaren = (t.match(/\b19[3-4]\d\b/g) || []);
+  const rijen = [
+    [sig.length >= 2, `Signaalwoorden: ${sig.length ? esc(sig.join(", ")) : "geen"}`],
+    [heeft(t,["vraag"]) || heeft(t,["aanbod"]), "Noemt vraag of aanbod"],
+    [heeft(t, W.prijs), "Zegt iets over prijzen"],
+    [bron, bron ? "Noemt een bron of zegt waar het vandaan komt" : "Noemt geen bron"],
+    [stel.length === 0, stel.length ? `Stellige woorden: ${esc(stel.join(", "))}. Klopt dat echt?` : "Geen overdreven stellige woorden"],
+    [jaren.length > 0, jaren.length ? `Jaartallen: ${esc([...new Set(jaren)].join(", "))}. Kloppen ze met je artikel?` : "Geen jaartallen"]
+  ];
+  return `<ul>${rijen.map(([ok,t]) => `<li><span class="${ok ? "ok" : "warn"}">${ok ? "✓" : "!"}</span> ${t}</li>`).join("")}</ul>`;
+}
+async function testRonde(ronde){
+  await bot(`<p><b>Testronde ${ronde}.</b> Kopieer je prompt (knop bij <i>Jouw prompt</i>) en plak hem in de chatbot die jullie op school gebruiken. Plak het antwoord daarna hier.</p>`);
+  const keuze = await ask({type:"choice", options:[{label:"Ik plak het antwoord van de chatbot", value:"echt"},{label:"Ik kan nu niet testen: gebruik een voorbeeldantwoord", value:"voorbeeld"}]});
+  let antwoord = VOORBEELD;
+  if (keuze === "echt") antwoord = await ask({type:"area", placeholder:"Plak hier het antwoord van de chatbot"});
+  else await bot(`<p>Dit voorbeeldantwoord kreeg een leerling op een vergelijkbare prompt:</p><div class="quote">${esc(VOORBEELD)}</div>`);
+  log(`Testronde ${ronde}: antwoord chatbot`, keuze === "echt" ? antwoord : "(voorbeeldantwoord)", true);
+  await bot(`<p>Mijn automatische controle van het antwoord:</p>${analyse(antwoord)}<p class="hint">Een computer kan woorden tellen, maar niet beoordelen of de inhoud klopt. Dat doe jij.</p>`);
+  await bot("<p><b>Debuggen.</b> Vergelijk het antwoord met je artikel. Noem één ding dat <b>fout</b> is, <b>ontbreekt</b> of <b>te stellig</b> is opgeschreven.</p>");
+  let fout = "";
+  if (keuze === "voorbeeld"){
+    const sleutels = {datum:["1942","jaartal*","datum","jaar","1944"], iedereen:["iedereen","heel nederland","westen","overal","alle"], stellig:["helemaal","niets","stellig","duidelijk","overdreven"], bron:["bron*"], mist:["spoorweg*","staking","winter","vorst","kou","bevroren"]};
+    const uitleg = {datum:"De Hongerwinter was de winter van 1944–1945, niet vanaf 1942.", iedereen:"Niet iedereen in Nederland had evenveel honger: het westen en de grote steden werden het hardst getroffen.", stellig:"'Het is duidelijk dat de bonnen helemaal niets meer waard waren' is te stellig opgeschreven.", bron:"Het antwoord noemt geen enkele bron.", mist:"Belangrijke oorzaken ontbreken, zoals de spoorwegstaking en de strenge winter."};
+    for (let poging = 1; poging <= 2; poging++){
+      fout = await ask({type:"area", placeholder:"Dit klopt niet / ontbreekt / is te stellig: …"});
+      const gevonden = Object.keys(sleutels).filter(k => heeft(fout, sleutels[k]));
+      if (gevonden.length){
+        log(`Testronde ${ronde}: gevonden fout`, fout, poging === 1);
+        const rest = Object.keys(uitleg).filter(k => !gevonden.includes(k));
+        await bot(`<p>Goed gezien: ${esc(uitleg[gevonden[0]])}</p><p>Er zaten nog meer bugs in:</p><ul>${rest.map(k => `<li>${esc(uitleg[k])}</li>`).join("")}</ul>`, "goed");
+        break;
+      }
+      if (poging === 1) await bot("<p>Kijk nog eens naar drie dingen: de <b>jaartallen</b>, woorden als <b>iedereen</b> en <b>helemaal</b>, en of er een <b>bron</b> staat.</p>", "tip");
+      else { log(`Testronde ${ronde}: gevonden fout (na hint)`, fout, false); await bot("<ul>" + Object.values(uitleg).map(u => `<li>${esc(u)}</li>`).join("") + "</ul>", "tip"); }
+    }
+  } else {
+    for (let poging = 1; poging <= 2; poging++){
+      fout = await ask({type:"area", placeholder:"Dit klopt niet / ontbreekt / is te stellig: …"});
+      if (woorden(fout) >= 5) break;
+      if (poging === 1) await bot("<p>Leg het iets uitgebreider uit: wat staat er in het antwoord, en wat staat er in je artikel?</p>", "tip");
+    }
+    log(`Testronde ${ronde}: gevonden fout`, fout, true);
+  }
+  await bot("<p>Welke bouwsteen pas je aan om deze bug op te lossen?</p>");
+  const steen = await ask({type:"choice", options: STENEN.map(s => ({label:s.label, value:s.k}))});
+  const advies = {rol:"Een andere rol verandert de toon en kennis van de chatbot.", taak:"Maak je taak preciezer, bijvoorbeeld door te vragen om alle oorzaken.", context:"Geef de periode en het gebied precies aan, bijvoorbeeld 'het westen van Nederland, winter 1944–1945'.", vorm:"Een strakkere vorm (bijv. een tabel) maakt fouten makkelijker te zien.", controle:"Vraag om bronnen en om eerlijkheid over onzekerheid; verbied woorden als 'iedereen' als dat niet klopt."}[steen];
+  await bot(`<p>${esc(advies)} Pas je bouwsteen aan.</p>`);
+  S.nieuw = steen; toonPrompt();
+  const oud = S.stenen[steen];
+  let nieuw = oud;
+  for (let poging = 1; poging <= 2; poging++){
+    nieuw = await ask({type:"area", value: nieuw});
+    if (nieuw.trim() !== oud.trim()) break;
+    if (poging === 1) await bot("<p>Je bouwsteen is nog precies hetzelfde. Wat verander je om de bug op te lossen?</p>", "tip");
+  }
+  S.stenen[steen] = nieuw; S.versie++; S.versies.push({versie:S.versie, prompt:promptTekst()});
+  log(`Testronde ${ronde}: aangepaste bouwsteen ${steen}`, nieuw, nieuw.trim() !== oud.trim());
+  toonPrompt(); bewaar();
+  await bot(`<p>Dit is <b>versie ${S.versie}</b> van je prompt. Testen, fout vinden, verbeteren en opnieuw testen heet <b>iteratief denken</b>.</p>`, "goed");
+}
+async function l1f6(){
+  await faseKop(5);
+  await testRonde(1);
+  await bot("<p>Wil je je nieuwe versie nog een keer testen?</p>");
+  const nog = await ask({type:"choice", options:[{label:"Ja, nog een testronde", value:"ja"},{label:"Nee, mijn prompt is goed zo", value:"nee"}]});
+  if (nog === "ja") await testRonde(2);
+  S.nieuw = null; toonPrompt();
+}
+
+/* ================= FASE 7: definitief en generaliseren ================= */
+function verslag1(){
+  const regels = [`Promptlab voedselprijzen – ${S.naam}`, `Zelfstandig goed: ${S.zelf} van ${S.stappen} stappen`, "",
+    `Onderzoeksvraag: ${S.vraag}`, `Deelvragen: ${S.deelvragen.join(" | ")}`, `Regels uit het artikel: ${S.regels.join(" | ")}`, ""];
+  S.versies.forEach(v => regels.push(`--- Prompt versie ${v.versie} ---`, v.prompt, ""));
+  regels.push("--- Alle stappen ---");
+  S.log.forEach(l => regels.push(`[Fase ${l.fase}] ${l.vraag}${l.zelf ? "" : " (met hulp)"}: ${l.antwoord}`));
+  return regels.join("\n");
+}
+async function l1f7(){
+  await faseKop(6);
+  await bot(`<p>Dit is je <b>definitieve prompt</b> (versie ${S.versie}):</p><div class="quote">${esc(promptTekst())}</div>`);
+  await bot("<p>Stel: volgende week onderzoek je de <b>energiecrisis van 2022</b>. Welke bouwstenen kun je bijna zo hergebruiken?</p>");
+  for (let poging = 1; poging <= 2; poging++){
+    const g = await ask({type:"choice", options:[
+      {label:"Rol, vorm en controle", value:"goed"},{label:"Taak en context", value:"fout1"},{label:"Geen enkele, ik moet opnieuw beginnen", value:"fout2"}]});
+    if (g === "goed"){ log("Generaliseren", "Rol, vorm en controle", poging === 1); await bot("<p>Juist. Taak en context horen bij dit onderwerp, maar de rest van je stappenplan werkt voor elke vraag. Een oplossing die ook voor andere problemen werkt: <b>generaliseren</b>.</p>", "goed"); break; }
+    if (poging === 1) await bot("<p>Welke bouwstenen gaan over <b>dit onderwerp</b> (oorlog, voedsel), en welke gaan over <b>hoe</b> een goed antwoord eruitziet?</p>", "tip");
+    else { log("Generaliseren (na hint)", g, false); await bot("<p>Rol, vorm en controle kun je hergebruiken. Taak en context schrijf je opnieuw voor het nieuwe onderwerp.</p>", "tip"); }
+  }
+  await bot("<p>Laatste vraag. Welke CT-strategie heb je vandaag het meest gebruikt?</p>");
+  const ct = await ask({type:"choice", options:["Probleemformulering","Decompositie","Patroonherkenning","Abstraheren","Algoritmisch denken","Debuggen"].map(x => ({label:x, value:x}))});
+  await bot(`<p>Geef één voorbeeld uit deze les waarin je ${esc(ct.toLowerCase())} gebruikte.</p>`);
+  const vb = await ask({type:"area", placeholder:"In fase … deed ik …"});
+  log("Reflectie CT-strategie", `${ct}: ${vb}`, true);
+  S.klaar = true; toonBonnen(); bewaar();
+  const d = voegToe("bot goed", `<p><b>Klaar, ${esc(S.naam)}!</b> Je hebt ${S.zelf} van de ${S.stappen} stappen zelfstandig gezet en je prompt ${S.versie - 1}× verbeterd.</p>
+    <p>Kopieer je verslag en lever het in bij je docent (Teams, Magister of een Word-bestand).</p>
+    <div class="rij"><button class="btn primary" type="button" data-verslag>Kopieer verslag</button><span class="hint" data-status></span></div>`);
+  koppelVerslag(d);
+  invoer.innerHTML = "";
+}
+function koppelVerslag_oud(el){
+  const b = el.querySelector("[data-verslag]"); if (b) b.onclick = () => kopieer(L.verslag(), el.querySelector("[data-status]"));
+}
+
+
+/* ================= LES 2 · LINEAIRE GRAFIEKEN (wiskunde + economie) ================= */
+const FASEN2 = [
+  {naam:"Wat doet a?", ct:"Patroonherkenning"},
+  {naam:"Kosten van de bakkerij", ct:"Abstraheren"},
+  {naam:"Wat doet b?", ct:"Patroonherkenning"},
+  {naam:"Dalende lijnen en de vraag", ct:"Logisch redeneren"},
+  {naam:"Bouw een snijpunt-algoritme", ct:"Algoritmisch denken"},
+  {naam:"Debuggen en testen", ct:"Debuggen · testen"},
+  {naam:"Marktevenwicht", ct:"Generaliseren"}
+];
+const NIEUW2 = () => ({naam:"", fase:0, zelf:0, stappen:0, log:[], klaar:false,
+  grafiek:{lijnen:[], punt:null, as:["x","y"]}, algoritme:[], machine:false, machineRuns:[]});
+const KLEUREN = ["var(--accent)","#ea580c","#0d9488"];
+
+/* ---------- Grafiek ---------- */
+function stapGrootte(bereik){ const r = bereik / 6; const m = Math.pow(10, Math.floor(Math.log10(r))); const f = r / m; return (f < 1.5 ? 1 : f < 3.5 ? 2 : 5) * m; }
+function grafiekSVG(g){
+  const W = 320, H = 240, pl = 34, pr = 14, pt = 12, pb = 28;
+  const xmin = -1, xmax = 6;
+  let ys = [0];
+  g.lijnen.forEach(l => ys.push(l.a * xmin + l.b, l.a * xmax + l.b));
+  if (g.punt) ys.push(g.punt.y);
+  let ymin = Math.floor(Math.min(...ys)) - 1, ymax = Math.ceil(Math.max(...ys)) + 1;
+  if (ymax - ymin < 6){ ymax = ymin + 6; }
+  const sx = x => pl + (x - xmin) / (xmax - xmin) * (W - pl - pr);
+  const sy = y => pt + (ymax - y) / (ymax - ymin) * (H - pt - pb);
+  const st = stapGrootte(ymax - ymin);
+  let raster = "";
+  for (let x = Math.ceil(xmin); x <= xmax; x++){
+    raster += `<line x1="${sx(x)}" y1="${sy(ymax)}" x2="${sx(x)}" y2="${sy(ymin)}" stroke="var(--line)" stroke-width="1"/>`;
+    raster += `<text x="${sx(x)}" y="${H - 10}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${x}</text>`;
+  }
+  for (let y = Math.ceil(ymin / st) * st; y <= ymax; y += st){
+    raster += `<line x1="${sx(xmin)}" y1="${sy(y)}" x2="${sx(xmax)}" y2="${sy(y)}" stroke="var(--line)" stroke-width="1"/>`;
+    raster += `<text x="${pl - 6}" y="${sy(y) + 3.5}" font-size="10.5" text-anchor="end" fill="var(--muted)">${fmt(y)}</text>`;
+  }
+  const assen = `<line x1="${sx(0)}" y1="${sy(ymax)}" x2="${sx(0)}" y2="${sy(ymin)}" stroke="var(--muted)" stroke-width="1.4"/>`
+    + (0 >= ymin && 0 <= ymax ? `<line x1="${sx(xmin)}" y1="${sy(0)}" x2="${sx(xmax)}" y2="${sy(0)}" stroke="var(--muted)" stroke-width="1.4"/>` : "")
+    + `<text x="${sx(xmax) - 2}" y="${(0 >= ymin && 0 <= ymax ? sy(0) : sy(ymin)) - 5}" font-size="11" text-anchor="end" fill="var(--muted)" font-style="italic">${esc(g.as[0])}</text>`
+    + `<text x="${sx(0) + 5}" y="${sy(ymax) + 10}" font-size="11" fill="var(--muted)" font-style="italic">${esc(g.as[1])}</text>`;
+  const lijnen = g.lijnen.map((l,i) => `<line x1="${sx(xmin)}" y1="${sy(l.a * xmin + l.b)}" x2="${sx(xmax)}" y2="${sy(l.a * xmax + l.b)}" stroke="${KLEUREN[i % 3]}" stroke-width="2.6" stroke-linecap="round"/>`).join("");
+  const punt = g.punt ? `<circle cx="${sx(g.punt.x)}" cy="${sy(g.punt.y)}" r="5" fill="#fff" stroke="var(--ink)" stroke-width="2"/><text x="${sx(g.punt.x) + 8}" y="${sy(g.punt.y) - 8}" font-size="11.5" font-weight="700" fill="var(--ink)">(${fmt(g.punt.x)}; ${fmt(g.punt.y)})</text>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafiek van ${esc(g.lijnen.map(l => l.label).join(" en "))}"><defs><clipPath id="vlak"><rect x="${pl}" y="${pt}" width="${W - pl - pr}" height="${H - pt - pb}"/></clipPath></defs>${raster}${assen}<g clip-path="url(#vlak)">${lijnen}</g>${punt}</svg>`;
+}
+function zetGrafiek(lijnen, punt = null, as = ["x","y"]){ S.grafiek = {lijnen, punt, as}; toonPrompt(); bewaar(); }
+
+/* ---------- Snijpuntmachine: het stappenplan van de leerling als code ---------- */
+function lijnTekst(a, b, x = "x"){ return `${fmt(a)}${x} ${b < 0 ? "−" : "+"} ${fmt(Math.abs(b))}`; }
+function snijpunt(a1, b1, a2, b2){
+  const spoor = [];
+  const metStap0 = S.algoritme.length > 4;
+  if (metStap0){
+    if (a1 === a2){
+      spoor.push(`Stap 0: a₁ = a₂ = ${fmt(a1)}, de lijnen zijn even steil.`);
+      if (b1 === b2){ spoor.push("Ook b₁ = b₂: het is dezelfde lijn. Oneindig veel snijpunten."); return {soort:"zelfde", spoor}; }
+      spoor.push("b₁ ≠ b₂: de lijnen lopen evenwijdig. Geen snijpunt."); return {soort:"evenwijdig", spoor};
+    }
+    spoor.push(`Stap 0: a₁ = ${fmt(a1)} en a₂ = ${fmt(a2)} zijn verschillend, dus er is één snijpunt.`);
+  }
+  spoor.push(`Stap B: ${lijnTekst(a1,b1)} = ${lijnTekst(a2,b2)}`);
+  if (a1 === a2){ spoor.push(`Stap C: ${fmt(a1)}x valt weg en er blijft ${fmt(b1)} = ${fmt(b2)} over. Dat kan ik niet oplossen. ⚠️ Het algoritme loopt vast.`); return {soort:"vast", spoor}; }
+  const x = (b2 - b1) / (a1 - a2), y = a1 * x + b1, c = a2 * x + b2;
+  spoor.push(`Stap C: ${fmt(a1 - a2)}x = ${fmt(b2 - b1)}, dus x = ${fmt(x)}`);
+  spoor.push(`Stap A: y = ${fmt(a1)} · ${fmt(x)} ${b1 < 0 ? "−" : "+"} ${fmt(Math.abs(b1))} = ${fmt(y)}`);
+  spoor.push(`Stap D: controle ${fmt(a2)} · ${fmt(x)} ${b2 < 0 ? "−" : "+"} ${fmt(Math.abs(b2))} = ${fmt(c)} ${Math.abs(y - c) < 1e-9 ? "✓" : "✗"}`);
+  return {soort:"punt", x, y, spoor};
+}
+
+/* ---------- Paneel les 2 ---------- */
+function paneel2(){
+  const g = S.grafiek;
+  const legenda = g.lijnen.length ? g.lijnen.map((l,i) => `<li><span class="stip" style="background:${KLEUREN[i % 3]}"></span>${esc(l.label)}</li>`).join("") : "";
+  const stappen = S.algoritme.length ? `<ol class="algo">${S.algoritme.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : `<p class="leeg">Je bouwt dit stappenplan in fase 5.</p>`;
+  $("paneel").innerHTML = `
+    <div class="eyebrow">Live</div><h2>Grafiek</h2>
+    <div class="grafiek">${g.lijnen.length ? grafiekSVG(g) : '<p class="leeg">De grafiek verschijnt zodra je een voorspelling hebt gedaan.</p>'}</div>
+    ${legenda ? `<ul class="legenda">${legenda}</ul>` : ""}
+    <div class="sectie"><div class="eyebrow">Algoritme</div><h3>Jouw stappenplan voor een snijpunt</h3>${stappen}</div>
+    <div class="sectie machine ${S.machine ? "" : "dicht"}">
+      <div class="eyebrow">Computer voert uit</div><h3>Snijpuntmachine</h3>
+      ${S.machine ? `<p class="hint">Vul twee lijnen in: y = a₁x + b₁ en y = a₂x + b₂.</p>
+        <div class="machineVelden">
+          <label>a₁<input id="m-a1" type="text" inputmode="decimal" value="3"></label><label>b₁<input id="m-b1" type="text" inputmode="decimal" value="2"></label>
+          <label>a₂<input id="m-a2" type="text" inputmode="decimal" value="-1"></label><label>b₂<input id="m-b2" type="text" inputmode="decimal" value="10"></label>
+        </div>
+        <div class="rij"><button class="btn primary small" type="button" id="m-run">Voer mijn stappenplan uit</button></div>
+        <div id="m-uit" class="spoor"></div>`
+      : `<p class="leeg">Wordt ontgrendeld in fase 6, als je stappenplan af is.</p>`}
+    </div>`;
+  if (S.machine){
+    $("m-run").onclick = () => {
+      const v = ["m-a1","m-b1","m-a2","m-b2"].map(id => leesGetal($(id).value));
+      if (v.some(n => n === null)){ $("m-uit").innerHTML = '<p class="warn">Vul vier getallen in, bijvoorbeeld 3, 2, -1 en 10.</p>'; return; }
+      const r = snijpunt(...v);
+      $("m-uit").innerHTML = `<ol>${r.spoor.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
+      S.machineRuns.push({invoer:v.map(fmt).join(" "), soort:r.soort});
+      log("Snijpuntmachine", `a₁=${fmt(v[0])} b₁=${fmt(v[1])} a₂=${fmt(v[2])} b₂=${fmt(v[3])} → ${r.soort === "punt" ? `(${fmt(r.x)}; ${fmt(r.y)})` : r.soort}`, true);
+      const svgDeel = $("paneel").querySelector(".grafiek");
+      const g2 = {lijnen:[{a:v[0],b:v[1],label:`y = ${lijnTekst(v[0],v[1])}`},{a:v[2],b:v[3],label:`y = ${lijnTekst(v[2],v[3])}`}], punt: r.soort === "punt" ? {x:r.x,y:r.y} : null, as:["x","y"]};
+      svgDeel.innerHTML = grafiekSVG(g2);
+      $("paneel").querySelector(".legenda")?.remove();
+      svgDeel.insertAdjacentHTML("afterend", `<ul class="legenda">${g2.lijnen.map((l,i) => `<li><span class="stip" style="background:${KLEUREN[i]}"></span>${esc(l.label)}</li>`).join("")}</ul>`);
+      bewaar();
+    };
+  }
+}
+
+/* ---------- Fasen les 2 ---------- */
+const K = (...o) => o.map((l,i) => [l, String(i+1)]);
+
+async function l2f1(){
+  await faseKop(0);
+  await bot("<p>We vergelijken twee lijnen: <b>y = 2x + 3</b> en <b>y = 4x + 3</b>. Eerst voorspel je, daarna controleer je met de grafiek.</p>");
+  await opgave({
+    vraag:"VOORSPEL: wat gebeurt er met de grafiek als a van 2 naar 4 gaat?",
+    opties:K("De grafiek wordt steiler","De grafiek wordt minder steil","De grafiek verschuift omhoog"), juist:"1",
+    uitleg:"Een grotere a betekent dat y per stap van x meer stijgt: de grafiek wordt steiler.",
+    stappen:[
+      {vraag:"Denkstap 1: bereken y bij y = 2x + 3 als x = 0.", juist:3, uitleg:"2 · 0 + 3 = 3."},
+      {vraag:"Denkstap 2: bereken y bij y = 2x + 3 als x = 1.", juist:5, uitleg:"2 · 1 + 3 = 5."},
+      {vraag:"Denkstap 3: hoeveel stijgt y bij y = 2x + 3 als x één stap groter wordt?", juist:2, uitleg:"Van 3 naar 5 is +2. Dat is precies a."},
+      {vraag:"Denkstap 4: bereken y bij y = 4x + 3 als x = 1. Hoeveel is de stijging per stap?", juist:4, uitleg:"y gaat van 3 naar 7: +4 per stap, weer precies a."},
+      {vraag:"Denkstap 5: welke grafiek stijgt dus sneller per stap?", opties:K("y = 2x + 3","y = 4x + 3"), juist:"2", uitleg:"y = 4x + 3 stijgt 4 per stap, dus die is steiler."}
+    ],
+    na: async () => { zetGrafiek([{a:2,b:3,label:"y = 2x + 3"},{a:4,b:3,label:"y = 4x + 3"}]); await bot("<p>Bekijk nu de <b>grafiek</b>. Klopt je voorspelling? Beide lijnen beginnen in 3, maar de oranje lijn loopt steiler.</p>"); }
+  });
+  await doorvraag("Maak er een regel van: <i>Als a groter wordt, dan …</i>. Geldt jouw regel ook voor a = 10 en a = 0,5?",
+    "Als a groter wordt, stijgt y per stap van x meer, dus wordt de grafiek steiler. Bij a = 10 heel steil, bij a = 0,5 juist vlak. De regel werkt voor elke a.");
+}
+
+async function l2f2(){
+  await faseKop(1);
+  const ctx = "<p>Bakkerij De Korrel heeft totale kosten <b>TK = 2q + 3</b>. Hier is q het aantal broden (× 100) en TK de kosten (× 100 euro). Door duurder meel stijgen de variabele kosten per eenheid van 2 naar 4: <b>TK = 4q + 3</b>.</p>";
+  await opgave({context:ctx, vraag:"Hoe verandert de kostenlijn?",
+    opties:K("Hij wordt steiler","Hij wordt minder steil","Hij schuift omhoog"), juist:"1",
+    uitleg:"De lijn wordt steiler; het startpunt (de vaste kosten) blijft 3.",
+    stappen:[
+      {vraag:"Denkstap 1: welk deel van TK = 2q + 3 verandert als je meer broden bakt?", opties:K("Het deel 2q","Het getal 3"), juist:"1", uitleg:"Alleen 2q hangt af van q. De 3 blijft altijd gelijk."},
+      {vraag:"Denkstap 2: zet TK = 2q + 3 naast y = ax + b. Welke letter hoort bij het getal 2?", opties:K("a","b","x"), juist:"1", uitleg:"2 staat op de plek van a, de richtingscoëfficiënt."},
+      {vraag:"Denkstap 3: wat weet je uit fase 1 over een grotere a?", opties:K("Steiler","Minder steil","Verschuift"), juist:"1", uitleg:"Grotere a = steilere lijn. Dat geldt dus ook voor de kostenlijn."}
+    ],
+    na: async () => zetGrafiek([{a:2,b:3,label:"TK = 2q + 3"},{a:4,b:3,label:"TK = 4q + 3"}], null, ["q","TK"])
+  });
+  await opgave({vraag:"Welk getal in TK = 2q + 3 stelt de variabele kosten per eenheid voor?",
+    opties:K("2","3","q"), juist:"1",
+    uitleg:"Het getal 2 (de a) zegt hoeveel de kosten stijgen per extra eenheid: de variabele kosten.",
+    stappen:[
+      {vraag:"Denkstap 1: hoeveel stijgen de kosten als q van 1 naar 2 gaat? (in honderden euro)", juist:2, uitleg:"TK gaat van 5 naar 7, dus +2 per eenheid."},
+      {vraag:"Denkstap 2: kosten die per eenheid erbij komen heten in economie …", opties:K("Variabele kosten","Vaste kosten"), juist:"1", uitleg:"Kosten die meegroeien met de productie zijn variabele kosten."}
+    ]});
+  await doorvraag("Bedenk zelf een ander bedrijf of evenement met een kostenformule TK = aq + b. Wat betekenen a en b daar?",
+    "Bijvoorbeeld een schoolfeest: TK = 3q + 500, met 3 euro drinken per bezoeker (a, variabel) en 500 euro zaalhuur (b, vast). Elke kostenformule met deze vorm is wiskundig een lijn y = ax + b.");
+}
+
+async function l2f3(){
+  await faseKop(2);
+  await opgave({context:"<p>We veranderen <b>y = 2x + 3</b> in <b>y = 2x − 1</b>.</p>", vraag:"VOORSPEL: wat gebeurt er met de grafiek?",
+    opties:K("Hij gaat omhoog","Hij gaat omlaag","Hij wordt steiler"), juist:"2",
+    uitleg:"b wordt 4 kleiner, dus de hele lijn schuift 4 omlaag. De steilheid blijft gelijk.",
+    stappen:[
+      {vraag:"Denkstap 1: bereken y bij y = 2x + 3 als x = 0.", juist:3, uitleg:"Dat is 3: het startgetal."},
+      {vraag:"Denkstap 2: bereken y bij y = 2x − 1 als x = 0.", juist:-1, uitleg:"Dat is −1: het nieuwe startgetal."},
+      {vraag:"Denkstap 3: is a veranderd?", opties:K("Ja","Nee"), juist:"2", uitleg:"a is nog steeds 2, dus de steilheid blijft gelijk."},
+      {vraag:"Denkstap 4: hoeveel lager begint de lijn nu?", juist:4, uitleg:"Van 3 naar −1 is 4 omlaag."}
+    ],
+    na: async () => { zetGrafiek([{a:2,b:3,label:"y = 2x + 3"},{a:2,b:-1,label:"y = 2x − 1"}]); await bot("<p>Kijk naar de grafiek: twee lijnen die precies even steil zijn, alleen de ene ligt 4 lager.</p>"); }
+  });
+  await opgave({context:"<p>De bakkerij krijgt van de gemeente 200 euro subsidie per week op de huur. Daardoor verandert <b>TK = 2q + 3</b> in <b>TK = 2q + 1</b> (× 100 euro).</p>",
+    vraag:"Welk soort kosten stelt het getal achter 2q voor?",
+    opties:K("Variabele kosten","Vaste kosten","Het aantal broden"), juist:"2",
+    uitleg:"Het startgetal (b) zijn de vaste kosten: wat je ook betaalt als je nul broden bakt.",
+    stappen:[
+      {vraag:"Denkstap 1: wat zijn de kosten als de bakkerij nul broden bakt? Vul q = 0 in bij TK = 2q + 1.", juist:1, uitleg:"TK = 2 · 0 + 1 = 1, dus 100 euro."},
+      {vraag:"Denkstap 2: kosten die je ook hebt zonder productie heten …", opties:K("Variabele kosten","Vaste kosten"), juist:"2", uitleg:"Kosten die niet afhangen van de productie zijn vaste kosten."}
+    ],
+    na: async () => zetGrafiek([{a:2,b:3,label:"TK = 2q + 3"},{a:2,b:1,label:"TK = 2q + 1 (met subsidie)"}], null, ["q","TK"])
+  });
+  await doorvraag("De vorige twee vragen zijn wiskundig dezelfde soort verandering. Wat betekent die verandering in wiskunde, en wat in economie?",
+    "Wiskunde: b wordt kleiner, dus de lijn schuift omlaag en blijft even steil. Economie: de vaste kosten dalen door de subsidie, terwijl de kosten per brood gelijk blijven.");
+}
+
+async function l2f4(){
+  await faseKop(3);
+  await opgave({context:"<p>Bekijk <b>y = −2x + 4</b>.</p>", vraag:"VOORSPEL: hoe loopt deze grafiek?",
+    opties:K("Stijgend","Dalend","Horizontaal"), juist:"2",
+    uitleg:"Een negatieve a betekent dat y per stap kleiner wordt: de grafiek daalt.",
+    stappen:[
+      {vraag:"Denkstap 1: bereken y als x = 0.", juist:4, uitleg:"−2 · 0 + 4 = 4."},
+      {vraag:"Denkstap 2: bereken y als x = 1.", juist:2, uitleg:"−2 · 1 + 4 = 2."},
+      {vraag:"Denkstap 3: wordt y groter of kleiner als x groter wordt?", opties:K("Groter","Kleiner"), juist:"2", uitleg:"Van 4 naar 2: y wordt kleiner."}
+    ],
+    na: async () => zetGrafiek([{a:-2,b:4,label:"y = −2x + 4"}])
+  });
+  await doorvraag("Schrijf een als-dan-regel met drie gevallen: hoe zie je aan a of een grafiek stijgt, daalt of horizontaal loopt?",
+    "Als a > 0, dan stijgt de grafiek. Als a < 0, dan daalt hij. Als a = 0, dan loopt hij horizontaal. Zo'n regel met gevallen kan een computer ook uitvoeren.");
+  const ctx = "<p>De vraag naar energiedrankjes in de schoolkantine is <b>q = −2p + 4</b>. Hier is p de prijs in euro en q de gevraagde hoeveelheid (× 100 blikjes per week).</p>";
+  await opgave({context:ctx, vraag:"Waarom loopt deze lijn naar beneden?",
+    opties:K("Hogere prijs, minder vraag","Hogere prijs, meer vraag","De vraag blijft gelijk"), juist:"1",
+    uitleg:"De a is −2: elke euro duurder kost 200 blikjes vraag per week.",
+    stappen:[
+      {vraag:"Denkstap 1: welk getal staat op de plek van a in q = −2p + 4?", juist:-2, uitleg:"a = −2."},
+      {vraag:"Denkstap 2: wat weet je over een negatieve a?", opties:K("Stijgende lijn","Dalende lijn"), juist:"2", uitleg:"Negatieve a = dalende lijn."},
+      {vraag:"Denkstap 3: als de prijs 1 euro stijgt, wat gebeurt er met q?", opties:K("q daalt met 2","q stijgt met 2"), juist:"1", uitleg:"q daalt met 2, dus 200 blikjes minder per week."}
+    ],
+    na: async () => zetGrafiek([{a:-2,b:4,label:"q = −2p + 4"}], null, ["p","q"])
+  });
+  await opgave({vraag:"Bij welke prijs (in euro) koopt niemand meer een blikje?", juist:2,
+    uitleg:"Bij p = 2 euro is q = 0.",
+    stappen:[
+      {vraag:"Denkstap 1: welke waarde heeft q als niemand meer koopt?", juist:0, uitleg:"Niemand koopt: q = 0."},
+      {vraag:"Denkstap 2: vul q = 0 in: 0 = −2p + 4. Hoeveel is 2p dan?", juist:4, uitleg:"Breng −2p naar links: 2p = 4."},
+      {vraag:"Denkstap 3: hoeveel is p dan?", juist:2, uitleg:"4 : 2 = 2."}
+    ]});
+  await doorvraag("Heeft de formule nog betekenis bij een prijs van 3 euro? Wat zou een computer uitrekenen, en waarom klopt dat niet met de werkelijkheid?",
+    "De computer rekent q = −2 · 3 + 4 = −2 uit. Een negatieve vraag bestaat niet. Een model geldt maar binnen grenzen, hier tussen p = 0 en p = 2. Dat moet je zelf bewaken; de computer doet dat niet.");
+}
+
+const ALGO_STAPPEN = ["A. Vul x in om y te vinden","B. Stel de formules gelijk","C. Los de vergelijking op","D. Controleer met de andere formule"];
+async function l2f5(){
+  await faseKop(4);
+  await bot("<p>Een computer kan alleen een snijpunt vinden als iemand hem precies vertelt hoe. Jij schrijft dat stappenplan: een <b>algoritme</b>.</p><p>Zet de stappen in de goede volgorde.</p>");
+  for (let poging = 1; poging <= 3; poging++){
+    const v = await ask({type:"order", items:ALGO_STAPPEN, uitleg:"Klik de stappen aan in de volgorde waarin je ze uitvoert."});
+    const code = v.map(s => s[0]).join("");
+    if (code === "BCAD"){ log("Volgorde stappenplan", code, poging === 1); await bot("<p>Goed: <b>B → C → A → D</b>. Gelijkstellen, oplossen, invullen, controleren. Je stappenplan staat nu bij het paneel.</p>", "goed"); break; }
+    if (poging === 1) await bot("<p>Nog niet. Denkvraag: wat heb je nodig voordat je een vergelijking kunt oplossen?</p>", "tip");
+    else if (poging === 2) await bot("<p>Denkvraag: kun je y uitrekenen voordat je x weet?</p>", "tip");
+    else { log("Volgorde stappenplan (uitgelegd)", code, false); await bot("<p>De volgorde is B → C → A → D: gelijkstellen, oplossen, invullen, controleren.</p>", "tip"); }
+  }
+  S.algoritme = ["Stel de twee formules gelijk.","Los de vergelijking op: x-en naar één kant, getallen naar de andere.","Vul x in één formule in om y te vinden.","Controleer: vul x ook in de andere formule in."];
+  toonPrompt(); bewaar();
+  await bot("<p>Voer je stappenplan nu uit voor <b>y = 3x + 2</b> en <b>y = −x + 10</b>, stap voor stap.</p>");
+  for (const st of [
+    {vraag:"Stap B: stel gelijk. Welke vergelijking krijg je?", opties:K("3x + 2 = −x + 10","3x + 2 = 0","3x = −x"), juist:"1", uitleg:"3x + 2 = −x + 10."},
+    {vraag:"Stap C1: tel aan beide kanten x op. Wat staat er dan?", opties:K("4x + 2 = 10","2x + 2 = 10","4x = 10"), juist:"1", uitleg:"3x + x = 4x, dus 4x + 2 = 10."},
+    {vraag:"Stap C2: haal aan beide kanten 2 eraf. Hoeveel is 4x?", juist:8, uitleg:"4x = 8."},
+    {vraag:"Stap C3: hoeveel is x?", juist:2, uitleg:"x = 2."},
+    {vraag:"Stap A: vul x = 2 in bij y = 3x + 2. Hoeveel is y?", juist:8, uitleg:"3 · 2 + 2 = 8."},
+    {vraag:"Stap D: controleer met y = −x + 10. Hoeveel is y bij x = 2?", juist:8, uitleg:"−2 + 10 = 8. Hetzelfde, dus het snijpunt (2; 8) klopt."}
+  ]) await denkstap(st);
+  zetGrafiek([{a:3,b:2,label:"y = 3x + 2"},{a:-1,b:10,label:"y = −x + 10"}], {x:2,y:8});
+  await bot("<p>In de grafiek zie je het snijpunt <b>(2; 8)</b>. Jouw stappenplan werkte.</p>", "goed");
+}
+
+async function l2f6(){
+  await faseKop(5);
+  await bot(`<p><b>Spoor de fout op.</b> Een leerling rekende hetzelfde snijpunt uit, maar kwam op x = 4:</p><div class="quote">regel 1:  3x + 2 = −x + 10\nregel 2:  2x + 2 = 10\nregel 3:  2x = 8\nregel 4:  x = 4</div>`);
+  await denkstap({vraag:"In welke regel zit de eerste fout? Typ het nummer.", juist:2, uitleg:"Regel 2 is fout: daar is x afgetrokken in plaats van opgeteld."});
+  await denkstap({vraag:"Wat had er in regel 2 moeten staan?", opties:K("4x + 2 = 10","2x + 2 = 10","3x + 2 = 10"), juist:"1", uitleg:"−x wegwerken doe je door x op te tellen: 3x + x = 4x."});
+  await bot("<p><b>Test op een lastig geval.</b> Een goed algoritme moet ook werken bij lastige invoer. Probeer het op <b>y = 3x + 2</b> en <b>y = 3x − 4</b>.</p>");
+  zetGrafiek([{a:3,b:2,label:"y = 3x + 2"},{a:3,b:-4,label:"y = 3x − 4"}]);
+  await denkstap({vraag:"Stap B en C: stel gelijk en haal aan beide kanten 3x weg. Wat blijft er over?", opties:K("2 = −4","x = 6","0 = 0"), juist:"1", uitleg:"3x valt weg en er blijft 2 = −4 over."});
+  await denkstap({vraag:"Is 2 = −4 waar?", opties:K("Ja","Nee"), juist:"2", uitleg:"Nee. Geen enkele x maakt dit waar: er is geen snijpunt. Kijk naar de grafiek: de lijnen lopen evenwijdig."});
+  await denkstap({vraag:"Je stappenplan liep vast. Welke stap moet je <b>vóór</b> stap B toevoegen?", opties:K("Controleer of de a's gelijk zijn","Teken eerst de grafiek","Reken y eerst uit"), juist:"1", uitleg:"Eerst controleren of a₁ = a₂. Zo ja: geen snijpunt (of oneindig veel als ook b₁ = b₂)."});
+  S.algoritme = ["Controleer eerst of a₁ = a₂. Zo ja: geen snijpunt, of oneindig veel als ook b₁ = b₂.", ...S.algoritme];
+  S.machine = true; toonPrompt(); bewaar();
+  await bot("<p>Je stappenplan heeft nu een <b>stap 0</b>. De <b>snijpuntmachine</b> bij het paneel is ontgrendeld: de computer voert precies jouw stappenplan uit.</p><p>Test de machine met minstens <b>twee</b> paren lijnen, waarvan één lastig geval (bijvoorbeeld evenwijdig of dezelfde lijn). Kom daarna hier terug.</p>");
+  for (let poging = 1; poging <= 3; poging++){
+    await ask({type:"choice", options:[{label:"Ik heb de machine getest", value:"ok"}]});
+    const runs = S.machineRuns.length, lastig = S.machineRuns.some(r => r.soort !== "punt");
+    if (runs >= 2 && lastig){ await bot(`<p>Je hebt ${runs} tests gedaan, waaronder een lastig geval. Zo test je of een algoritme echt altijd werkt.</p>`, "goed"); break; }
+    if (poging < 3) await bot(runs < 2 ? `<p>Ik zie pas ${runs} test(s). Doe er minstens twee.</p>` : "<p>Probeer ook een lastig geval: twee lijnen met dezelfde a.</p>", "tip");
+  }
+  await bot("<p>Wat deed de machine bij jouw lastige geval, en waarom was stap 0 daarvoor nodig?</p>");
+  const ant = await ask({type:"area", placeholder:"Bij mijn lastige geval …"});
+  log("Uitleg lastig geval", ant, woorden(ant) >= 6);
+}
+
+async function l2f7(){
+  await faseKop(6);
+  await bot("<p>Op de markt voor tweedehands schoolboeken is het aanbod <b>q = 3p + 2</b> en de vraag <b>q = −p + 10</b>, met p in euro en q in honderden boeken.</p>");
+  zetGrafiek([{a:3,b:2,label:"Aanbod: q = 3p + 2"},{a:-1,b:10,label:"Vraag: q = −p + 10"}], null, ["p","q"]);
+  await denkstap({vraag:"Bij evenwicht zijn aanbod en vraag gelijk. Welke stap van je stappenplan is dat?", opties:K("Stap B: gelijkstellen","Stap A: invullen","Stap D: controleren"), juist:"1", uitleg:"Evenwicht zoeken is twee formules gelijkstellen: stap B."});
+  await denkstap({vraag:"Moet je je stappenplan aanpassen voor deze economische vraag?", opties:K("Nee, alleen x heet nu p en y heet nu q","Ja, er is een nieuw stappenplan nodig"), juist:"1", uitleg:"Hetzelfde algoritme werkt. Alleen de namen en de betekenis zijn anders. Dat is generaliseren."});
+  const r = snijpunt(3, 2, -1, 10);
+  await bot(`<p>De computer voert jouw stappenplan uit:</p><div class="quote">${esc(r.spoor.join("\n"))}</div>`);
+  zetGrafiek([{a:3,b:2,label:"Aanbod: q = 3p + 2"},{a:-1,b:10,label:"Vraag: q = −p + 10"}], {x:2,y:8}, ["p","q"]);
+  await denkstap({vraag:"Wat is dus de evenwichtsprijs in euro?", juist:2, uitleg:"p = 2 euro."});
+  await denkstap({vraag:"Hoeveel boeken worden er verhandeld? (dus niet in honderden)", juist:800, uitleg:"q = 8, en q is in honderden, dus 800 boeken."});
+  await doorvraag("Bij welke andere economische vraag reken je ook een snijpunt van twee lijnen uit?",
+    "Bijvoorbeeld het break-evenpunt: waar de totale opbrengst (TO = p · q) gelijk is aan de totale kosten (TK = aq + b). Hetzelfde stappenplan werkt: gelijkstellen, oplossen, invullen, controleren.");
+  await ctReflectie(["Patroonherkenning","Abstraheren","Algoritmisch denken","Debuggen","Generaliseren"]);
+  afsluiting(`Je stappenplan heeft ${S.algoritme.length} stappen en je hebt de snijpuntmachine ${S.machineRuns.length}× getest.`);
+}
+
+function verslag2(){
+  const regels = [`Prijzenlab les 2 (lineaire grafieken) – ${S.naam}`, `Zelfstandig goed: ${S.zelf} van ${S.stappen} stappen`, "",
+    "Mijn stappenplan voor een snijpunt:", ...S.algoritme.map((s,i) => `${i}. ${s}`), ""];
+  return verslagStappen(regels);
+}
+
+/* ================= LES 1: toestand en paneel ================= */
+const NIEUW1 = () => ({naam:"", vraag:"", product:"voedsel", periode:"de Tweede Wereldoorlog", deelvragen:[], regels:[], abstract:[],
+  stenen:{rol:"",taak:"",context:"",vorm:"",controle:""}, versie:1, versies:[], log:[], fase:0, zelf:0, stappen:0, nieuw:null, klaar:false});
+function promptTekst(){ return STENEN.map(s => S.stenen[s.k]).filter(Boolean).join("\n"); }
+function paneel1(){
+  const gevuld = STENEN.filter(s => S.stenen[s.k]).length;
+  $("paneel").innerHTML = `<div class="eyebrow">Wordt opgebouwd</div><h2>Jouw prompt</h2>
+    <div class="versie">versie ${S.versie} · ${gevuld} van 5 bouwstenen</div>
+    ${STENEN.map(s => { const v = S.stenen[s.k];
+      return `<div class="steen ${S.nieuw === s.k ? "nieuw" : ""}"><div class="k">${s.label}</div><div class="v ${v ? "" : "leeg"}">${v ? esc(v) : esc(s.leeg)}</div></div>`; }).join("")}
+    <div class="rij"><button class="btn small primary" id="copyPrompt" type="button">Kopieer prompt</button><span class="hint" id="copyStatus"></span></div>`;
+  $("copyPrompt").onclick = () => {
+    const t = promptTekst();
+    if (!t){ $("copyStatus").textContent = "Je prompt is nog leeg."; return; }
+    kopieer(t, $("copyStatus"));
+  };
+}
+
+/* ================= De lessen ================= */
+const LESSEN = {
+  les1: {key:"les1", titel:"Les 1 · Promptlab", kop:"Voedselprijzen in oorlogstijd", vakken:"Geschiedenis + Nederlands",
+    omschrijving:"Bouw stap voor stap een sterke prompt over vraag, aanbod en voedselprijzen in de Tweede Wereldoorlog. Houd het artikel van je docent erbij.",
+    fasen:FASEN1, fns:[l1f1,l1f2,l1f3,l1f4,l1f5,l1f6,l1f7], nieuw:NIEUW1, paneel:paneel1, verslag:() => verslag1(),
+    welkom:"Je bouwt een prompt over <b>voedselprijzen in de Tweede Wereldoorlog</b> in zeven fasen. Ik ben zelf geen AI: ik werk met vaste regels, net als een algoritme. Zet het artikel van je docent klaar."},
+  les2: {key:"les2", titel:"Les 2 · Lineaire grafieken", kop:"Van formule naar marktevenwicht", vakken:"Wiskunde + Economie",
+    omschrijving:"Ontdek wat a en b doen in y = ax + b, pas het toe op kosten en vraag, en bouw een stappenplan dat de computer uitvoert om het marktevenwicht te vinden.",
+    fasen:FASEN2, fns:[l2f1,l2f2,l2f3,l2f4,l2f5,l2f6,l2f7], nieuw:NIEUW2, paneel:paneel2, verslag:() => verslag2(),
+    welkom:"Je onderzoekt wat <b>a</b> en <b>b</b> doen in <b>y = ax + b</b>, in wiskunde én in economie. Je voorspelt steeds eerst en controleert daarna met de grafiek. Weet je iets niet? Kies <i>Help me in kleine stappen</i>."}
+};
+
+/* ================= Schermen ================= */
+function toonThuis(){
+  RUN = {}; L = null;
+  document.body.classList.add("thuis"); document.body.classList.remove("inles");
+  $("kopEyebrow").textContent = "VOS5 · Vakoverstijgend · Computational thinking";
+  $("kopTitel").textContent = "Prijzenlab";
+  $("kopSub").textContent = "Twee lessen over vraag, aanbod en prijzen. Je denkt als een computer: probleem opdelen, patronen zoeken, een stappenplan bouwen en fouten opsporen.";
+  $("lessen").innerHTML = Object.values(LESSEN).map(les => {
+    const d = laad(les.key);
+    const status = !d ? "Nog niet gestart" : d.S.klaar ? "Afgerond" : `Bezig · fase ${d.S.fase + 1} van ${les.fasen.length}`;
+    const knop = !d ? "Start les" : d.S.klaar ? "Bekijk je verslag" : "Ga verder";
+    return `<article class="lesKaart">
+      <div class="lesKop"><span class="eyebrow">${esc(les.vakken)}</span><span class="status ${d ? (d.S.klaar ? "af" : "bezig") : ""}">${status}</span></div>
+      <h2>${esc(les.titel)}</h2><p class="kaartSub">${esc(les.kop)}</p>
+      <p>${esc(les.omschrijving)}</p>
+      <ol class="mini">${les.fasen.map(f => `<li><span>${esc(f.naam)}</span><em>${esc(f.ct)}</em></li>`).join("")}</ol>
+      <a class="btn primary" href="#${les.key}">${knop}</a>
+    </article>`;
+  }).join("");
+}
+function openLes(key){
+  const les = LESSEN[key]; if (!les) return toonThuis();
+  RUN = {}; L = les;
+  document.body.classList.remove("thuis"); document.body.classList.add("inles");
+  $("kopEyebrow").textContent = `${les.titel} · ${les.vakken}`;
+  $("kopTitel").textContent = les.kop;
+  $("kopSub").textContent = les.omschrijving;
+  $("copyFallback").hidden = true;
+  msgs.innerHTML = ""; invoer.innerHTML = "";
+  resetKnop();
+  const d = laad(key);
+  if (d) hervat(d); else begin();
+  window.scrollTo(0, 0);
+}
+async function start(vanaf){
+  for (let i = vanaf; i < L.fns.length; i++){
+    S.fase = i;
+    faseStart = {S: JSON.parse(JSON.stringify(S)), len: transcript.length};
+    bewaar();
+    await L.fns[i]();
+  }
+}
+async function begin(){
+  const mijn = RUN;
+  transcript = []; S = L.nieuw(); faseStart = null;
+  toonBonnen(); toonPrompt();
+  const bekend = naamOpgeslagen();
+  await bot(`<p>Welkom bij het <b>Prijzenlab</b>. ${L.welkom}</p>${bekend ? "" : "<p>Hoe heet je?</p>"}`);
+  if (mijn !== RUN) return;
+  if (bekend){ S.naam = bekend; await bot(`<p>Fijn dat je er weer bent, ${esc(bekend)}. We beginnen.</p>`); }
+  else { S.naam = await ask({type:"text", placeholder:"Je naam of groepsnaam"}); naamOnthouden(S.naam); await bot(`<p>Fijn, ${esc(S.naam)}. We beginnen.</p>`); }
+  await start(0);
+}
+function hervat(d){
+  if (d.S.klaar || !d.faseStart){ S = d.S; transcript = d.transcript || []; }
+  else { S = d.faseStart.S; transcript = (d.transcript || []).slice(0, d.faseStart.len); }
+  faseStart = d.faseStart || null;
+  msgs.innerHTML = "";
+  transcript.forEach(t => { const el = voegToe(t.cls, t.html, false); koppelVerslag(el); });
+  toonBonnen(); toonPrompt();
+  if (S.klaar) return;
+  voegToe("bot", `<p>Welkom terug, ${esc(S.naam)}. Je gaat verder bij <b>fase ${S.fase + 1}</b>.</p>`, false);
+  start(S.fase);
+}
+function resetKnop(){
+  const z = $("resetZone");
+  z.innerHTML = '<button class="btn small" id="resetBtn" type="button">Les opnieuw beginnen</button>';
+  $("resetBtn").onclick = () => {
+    z.innerHTML = `<span class="hint">Alles van deze les wissen?</span><button class="btn small primary" type="button" id="jaWis">Ja, wis</button><button class="btn small" type="button" id="neeWis">Annuleer</button>`;
+    $("neeWis").onclick = resetKnop;
+    $("jaWis").onclick = () => { const k = L.key; wis(k); openLes(k); };
+  };
+}
+function route(){
+  const h = location.hash.replace("#","");
+  if (LESSEN[h]) openLes(h); else toonThuis();
+}
+window.addEventListener("hashchange", route);
+route();
+
+})();
+</script>
+
+<script>
+/* Installeerbare app (PWA) */
+(() => {
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (standalone) return;
+  const blok = document.getElementById("installeer"), knop = document.getElementById("installKnop"), tekst = document.getElementById("installTekst");
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let uitgesteld = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); uitgesteld = e; blok.hidden = false; knop.hidden = false;
+  });
+  knop.addEventListener("click", async () => {
+    if (!uitgesteld) return;
+    uitgesteld.prompt(); await uitgesteld.userChoice.catch(() => {}); uitgesteld = null; blok.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { blok.hidden = true; });
+  if (ios){
+    blok.hidden = false;
+    tekst.innerHTML = "Open deze pagina in <b>Safari</b>, tik op het deelicoon (vierkant met pijl omhoog) en kies <b>Zet op beginscherm</b>. De app werkt dan ook zonder internet.";
+  } else if (/android/i.test(navigator.userAgent)){
+    blok.hidden = false;
+    tekst.innerHTML = "Tik op <b>Installeer de app</b>. Zie je die knop niet? Open het menu van Chrome (drie puntjes) en kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.";
+  }
+})();
+</script>
+</body>
+</html>
